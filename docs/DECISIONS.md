@@ -2,6 +2,31 @@
 
 Newest first. Each entry: date, decision, reason. Later sessions must not undo these without a new entry.
 
+
+## 2026-11-28 — Phase 2 medical and disease
+
+**Agent PR #1 reworked before merge.** The sub-agent's first version passed CI but did not meet Phase 2: disease JSON was never loaded (a SavedData with a null codec stood in for a registry), every wound counted as "infected" after one tick, bandaged wounds never healed, wounds came only from falls, there were no fractures, no medical items and no blood types, three attachments were synced every tick, and the tests only added and removed list entries. It was rebuilt on the same branch as described below. Lesson for agents: tests must go through the real data path (load the JSON, use the item's data map), not construct the objects they check.
+
+**One `wasteline:medical` player attachment** holds blood type, wounds, fracture, medications, diseases and painkiller time. Saved, owner-synced, never copied on death. Synced right after a meaningful change and otherwise once a second (counters like stage time don't force a sync).
+
+**Diseases are a datapack registry** (`wasteline:disease`, JSON in `data/<ns>/wasteline/disease/`), server-side only. A disease has stages (duration, mob-effect symptoms, energy/water/health drain per second, vomit chance per minute), `cured_by` medications with `recovery_seconds` of treatment needed, and after the last stage either `progresses_to` another disease, `recovers_naturally`, or stays. Optional `contagion` (radius, chance per minute) spreads to nearby survivors. Server owners can add or retune diseases without code.
+
+**First disease set** (numbers are first guesses, all in JSON): cholera (unsafe water, tetracycline), salmonella (raw meat, charcoal, wears off), food poisoning (rotten food, charcoal, wears off), cold → flu → pneumonia (untreated colds get worse, all contagious, tetracycline), wound infection (dirty wounds, tetracycline). There is no separate DayZ research table in the repo, so the values follow general DayZ behaviour and are meant to be tuned in playtests.
+
+**Triggers.** Food and drink exposures are a data map (`wasteline:disease_exposure`): vanilla water bottles 15% cholera (until Phase 3 adds safe water), raw chicken 30% salmonella, rotten flesh 60% food poisoning, etc. Colds come from being in rain or water (`wetColdChancePerMinute`) as a stand-in until Phase 3 body temperature. Wounds roll infection each second by dressing: open 5%/min, rag 8%/min, bandage 1%/min, disinfected never. Multivitamins multiply all catch chances by 0.4.
+
+**Wounds and fractures.** Hits from `#wasteline:causes_wounds` damage (mob/player attacks, projectiles, explosions, cactus, berry bushes) open a wound with chance `0.15 + 0.08 × damage` (max 8 wounds). Each open wound bleeds 4 blood/s. Dressed wounds stop bleeding and close after 300 s. Falls of 4.5+ blocks can break a leg (`0.25` per extra block): -40% speed and no sprinting, -15% once splinted; a splinted leg heals in 600 s; morphine masks the penalty.
+
+**Medical items** are plain items with a use time (`consumable` component); what they do is the `wasteline:medical_use` data map, so it's tunable. Use on yourself by holding use, or on another survivor by using it on them. Items: rag, bandage, disinfectant spray, splint, morphine and epinephrine autoinjectors, tetracycline, charcoal, multivitamins, blood test kit, empty/filled blood bag, saline bag, IV kit. If there's nothing to treat, the item is given back. The data map is synced to clients so using an item on someone doesn't also start "eating" it.
+
+**Blood.** Every new survivor gets a random ABO/Rh type (weights in config, real-world-like). A blood test kit reveals it. An empty blood bag draws 500 blood into a bag labelled with the donor's type; a transfusion (needs an IV kit, which is used up) gives 500 blood if compatible, otherwise a hemolytic reaction (−800 blood, +60 shock). Saline (+300 blood, +600 water) also needs an IV kit. A bag with no type (e.g. from /give) counts as O+.
+
+**HUD.** Condition notes above the badges: "Bleeding xN", "Broken leg"/"Splinted leg", "Sick" (once a disease is past its first stage).
+
+**Item art** is generated placeholder pixel art (`tools/textures/MakeItemTextures.java`, 16×16, shaded), to be replaced by the realistic art pass.
+
+**Config version stays 1.** The PR bumped it to 2, but only new keys were added; nothing needs migrating.
+
 ## 2026-11-27 — Phase 1 body stats and HUD
 
 **Health = vanilla health** (owner's choice). Shown as a badge, hearts hidden. Blood (0–5000, death below 2500) and Shock (0–100, knockout at 100) are new stats on top. Reason: every mob, weapon and other mod (TaCZ) already damages vanilla health. Damage costs `bloodPerDamage` blood and adds `shockPerDamage` shock, after armor.

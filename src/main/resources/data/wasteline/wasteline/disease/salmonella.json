@@ -1,0 +1,10 @@
+{
+  "stages": [
+    { "duration_seconds": 60 },
+    { "duration_seconds": 420, "energy_drain": 1.0, "water_drain": 2.0, "vomit_chance_per_minute": 0.4,
+      "effects": [ { "effect": "minecraft:nausea" } ] }
+  ],
+  "cured_by": [ "wasteline:charcoal" ],
+  "recovery_seconds": 60,
+  "recovers_naturally": true
+}

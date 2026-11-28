@@ -178,6 +178,78 @@ public final class WastelineConfig {
 
     static { BUILDER.pop(); }
 
+    // ------------------------------------------------------------ medical
+    static { BUILDER.comment("Wounds, diseases and medicine.").push("medical"); }
+
+    public static final ModConfigSpec.DoubleValue WOUND_CHANCE_BASE = BUILDER
+            .comment("Chance that a hit from a #wasteline:causes_wounds damage type opens a bleeding wound.")
+            .defineInRange("woundChanceBase", 0.15, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue WOUND_CHANCE_PER_DAMAGE = BUILDER
+            .comment("Extra wound chance per point of damage taken (after armor).")
+            .defineInRange("woundChancePerDamage", 0.08, 0.0, 1.0);
+    public static final ModConfigSpec.IntValue MAX_WOUNDS = BUILDER
+            .comment("Most open wounds a survivor can have at once.")
+            .defineInRange("maxWounds", 8, 1, 64);
+    public static final ModConfigSpec.DoubleValue BLEED_RATE = BUILDER
+            .comment("Blood lost per second per unbandaged wound.")
+            .defineInRange("bleedRate", 4.0, 0.0, 1000.0);
+    public static final ModConfigSpec.IntValue BANDAGED_WOUND_HEAL_SECONDS = BUILDER
+            .comment("A bandaged wound closes after this long.")
+            .defineInRange("bandagedWoundHealSeconds", 300, 1, 100000);
+    public static final ModConfigSpec.DoubleValue INFECTION_CHANCE_OPEN = BUILDER
+            .comment("Per-minute chance that an open, undisinfected wound causes wound infection.")
+            .defineInRange("infectionChanceOpen", 0.05, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue INFECTION_CHANCE_RAG = BUILDER
+            .comment("Per-minute chance for a wound bandaged with a dirty rag (not disinfected).")
+            .defineInRange("infectionChanceRag", 0.08, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue INFECTION_CHANCE_BANDAGE = BUILDER
+            .comment("Per-minute chance for a wound under a clean bandage (not disinfected).")
+            .defineInRange("infectionChanceBandage", 0.01, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue FRACTURE_MIN_FALL = BUILDER
+            .comment("Falls shorter than this (blocks) never break a leg.")
+            .defineInRange("fractureMinFall", 4.5, 0.0, 256.0);
+    public static final ModConfigSpec.DoubleValue FRACTURE_CHANCE_PER_BLOCK = BUILDER
+            .comment("Fracture chance per block fallen beyond fractureMinFall.")
+            .defineInRange("fractureChancePerBlock", 0.25, 0.0, 1.0);
+    public static final ModConfigSpec.IntValue SPLINTED_FRACTURE_HEAL_SECONDS = BUILDER
+            .comment("A splinted fracture heals after this long.")
+            .defineInRange("splintedFractureHealSeconds", 600, 1, 100000);
+    public static final ModConfigSpec.DoubleValue FRACTURE_SPEED_PENALTY = BUILDER
+            .comment("Movement speed lost with an unsplinted broken leg (0.4 = 40% slower).")
+            .defineInRange("fractureSpeedPenalty", 0.4, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue SPLINTED_SPEED_PENALTY = BUILDER
+            .comment("Movement speed lost with a splinted broken leg.")
+            .defineInRange("splintedSpeedPenalty", 0.15, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue DISEASE_CATCH_MULTIPLIER = BUILDER
+            .comment("Multiplies every chance of catching a disease (0 turns diseases off).")
+            .defineInRange("diseaseCatchMultiplier", 1.0, 0.0, 10.0);
+    public static final ModConfigSpec.DoubleValue VITAMIN_CATCH_MULTIPLIER = BUILDER
+            .comment("While multivitamins are active, catch chances are multiplied by this.")
+            .defineInRange("vitaminCatchMultiplier", 0.4, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue WET_COLD_CHANCE_PER_MINUTE = BUILDER
+            .comment("Per-minute chance of catching a cold while in rain or water.",
+                    "Temporary trigger until Phase 3 body temperature replaces it.")
+            .defineInRange("wetColdChancePerMinute", 0.03, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue BLOOD_BAG_AMOUNT = BUILDER
+            .comment("Blood drawn into a blood bag, and given by a transfusion.")
+            .defineInRange("bloodBagAmount", 500.0, 0.0, 100000.0);
+    public static final ModConfigSpec.DoubleValue HEMOLYTIC_BLOOD_LOSS = BUILDER
+            .comment("Blood lost in a hemolytic reaction (wrong blood type).")
+            .defineInRange("hemolyticBloodLoss", 800.0, 0.0, 100000.0);
+    public static final ModConfigSpec.DoubleValue HEMOLYTIC_SHOCK = BUILDER
+            .comment("Shock added by a hemolytic reaction.")
+            .defineInRange("hemolyticShock", 60.0, 0.0, 100.0);
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> BLOOD_TYPE_WEIGHTS = BUILDER
+            .comment("How common each blood type is for new survivors, as \"TYPE:weight\".")
+            .defineListAllowEmpty("bloodTypeWeights",
+                    List.of("O+:37", "A+:36", "B+:9", "AB+:3", "O-:7", "A-:6", "B-:2", "AB-:1"),
+                    () -> "O+:1", o -> o instanceof String s && s.contains(":"));
+
+    static { BUILDER.pop(); }
+
     public static final ModConfigSpec SERVER_SPEC = BUILDER.build();
 
     private WastelineConfig() {

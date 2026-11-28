@@ -3,6 +3,7 @@ package com.wasteline.client;
 import com.wasteline.WastelineMod;
 import com.wasteline.body.BodyState;
 import com.wasteline.config.WastelineConfig;
+import com.wasteline.medical.MedicalState;
 import com.wasteline.registry.WastelineAttachments;
 
 import net.minecraft.client.DeltaTracker;
@@ -82,6 +83,8 @@ public final class BodyHud {
         badge(g, font, right - BADGE_W, y, "hud.wasteline.energy", energy, arrows(s.energyRate(), 0.05f, 1.5f, 10f));
         badge(g, font, right - BADGE_W, upper, "hud.wasteline.water", water, arrows(s.waterRate(), 0.05f, 1.5f, 10f));
 
+        renderConditions(g, font, p.getData(WastelineAttachments.MEDICAL), left, upper - 16);
+
         // Stamina: shown only while not full, like a breath bar. The dark part is lost to weight.
         float fullMax = WastelineConfig.MAX_STAMINA.get().floatValue();
         if (s.stamina() < s.maxStamina() - 0.01f || s.maxStamina() < fullMax) {
@@ -93,6 +96,29 @@ public final class BodyHud {
             g.fill(left, barY, left + capW, barY + 2, 0xA0202020);
             g.fill(left, barY, left + curW, barY + 2, s.isExhausted() ? 0xFFE0402C : 0xFFE8E8E8);
         }
+    }
+
+    /** DayZ-style condition notes: bleeding count, broken leg, sick (once symptoms show). */
+    private static void renderConditions(GuiGraphicsExtractor g, Font font, MedicalState m, int x, int y) {
+        int bleeding = m.bleedingWounds();
+        if (bleeding > 0) {
+            x = condition(g, font, Component.translatable("hud.wasteline.bleeding", bleeding), x, y, 0xFFE0402C);
+        }
+        if (m.fracture() == MedicalState.Fracture.BROKEN) {
+            x = condition(g, font, Component.translatable("hud.wasteline.fracture"), x, y, 0xFFF0962E);
+        } else if (m.fracture() == MedicalState.Fracture.SPLINTED) {
+            x = condition(g, font, Component.translatable("hud.wasteline.splinted"), x, y, 0xFFF2D24B);
+        }
+        if (m.diseases().stream().anyMatch(d -> d.stage() > 0)) {
+            condition(g, font, Component.translatable("hud.wasteline.sick"), x, y, 0xFF9CCB5A);
+        }
+    }
+
+    private static int condition(GuiGraphicsExtractor g, Font font, Component text, int x, int y, int color) {
+        int w = font.width(text) + 6;
+        g.fill(x, y, x + w, y + BADGE_H, BADGE_BG);
+        g.text(font, text, x + 3, y + 2, color, false);
+        return x + w + 2;
     }
 
     private static void badge(GuiGraphicsExtractor g, Font font, int x, int y, String key, float fraction, String arrows) {

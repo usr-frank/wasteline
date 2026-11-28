@@ -1,0 +1,17 @@
+{
+  "values": {
+    "wasteline:rag": { "dressing": "rag" },
+    "wasteline:bandage": { "dressing": "bandage" },
+    "wasteline:disinfectant_spray": { "disinfect": true },
+    "wasteline:splint": { "splint": true },
+    "wasteline:morphine_autoinjector": { "painkiller_seconds": 300, "shock": -100 },
+    "wasteline:epinephrine_autoinjector": { "wake": true, "stamina": 100, "shock": -40 },
+    "wasteline:tetracycline_pills": { "medication": "wasteline:antibiotic", "medication_seconds": 300 },
+    "wasteline:charcoal_tablets": { "medication": "wasteline:charcoal", "medication_seconds": 120 },
+    "wasteline:multivitamins": { "medication": "wasteline:vitamins", "medication_seconds": 900 },
+    "wasteline:blood_test_kit": { "blood_test": true },
+    "wasteline:blood_bag_empty": { "draw_blood": true },
+    "wasteline:blood_bag": { "transfuse": true, "requires_iv_kit": true },
+    "wasteline:saline_bag": { "blood": 300, "water": 600, "requires_iv_kit": true }
+  }
+}

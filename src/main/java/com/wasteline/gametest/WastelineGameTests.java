@@ -34,6 +34,7 @@ public final class WastelineGameTests {
     static {
         test("smoke", GameTestHelper::succeed);
         BodyGameTests.registerAll();
+        MedicalGameTests.registerAll();
     }
 
     private WastelineGameTests() {

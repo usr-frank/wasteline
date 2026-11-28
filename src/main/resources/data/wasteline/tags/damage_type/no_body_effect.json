@@ -2,6 +2,7 @@
   "values": [
     "wasteline:blood_loss",
     "wasteline:killed_while_away",
+    "wasteline:sickness",
     "minecraft:starve",
     "minecraft:generic_kill",
     "minecraft:out_of_world"

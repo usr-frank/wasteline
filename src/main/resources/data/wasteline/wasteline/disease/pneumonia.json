@@ -1,0 +1,11 @@
+{
+  "stages": [
+    { "duration_seconds": 900, "energy_drain": 1.0, "water_drain": 1.0, "health_drain": 0.02,
+      "effects": [ { "effect": "minecraft:weakness" }, { "effect": "minecraft:slowness" } ] },
+    { "duration_seconds": 900, "energy_drain": 1.5, "water_drain": 1.5, "health_drain": 0.04,
+      "effects": [ { "effect": "minecraft:weakness", "amplifier": 1 }, { "effect": "minecraft:slowness" } ] }
+  ],
+  "cured_by": [ "wasteline:antibiotic" ],
+  "recovery_seconds": 400,
+  "contagion": { "radius": 2.0, "chance_per_minute": 0.03 }
+}

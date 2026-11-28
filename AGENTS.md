@@ -4,9 +4,9 @@ Read this file, `docs/DECISIONS.md` and the current phase in `docs/ROADMAP.md` b
 
 ## Current phase
 
-**Phase 1 — Body stats and HUD: complete (2026-11-27).** Next: Phase 2 — Medical and disease.
+**Phase 2 — Medical and disease: complete (2026-11-28).** Next: Phase 3 — Climate, clothing and items.
 
-Phase 0 (setup) complete 2026-11-27.
+Phase 0 (setup) and Phase 1 (body stats, HUD) complete 2026-11-27.
 
 Note: in 26.1 the server config is written to `<game dir>/config/wasteline-server.toml` (not `world/serverconfig/`).
 
@@ -36,6 +36,8 @@ Set `JAVA_HOME` to a JDK 25 first (locally: `C:\Program Files\Eclipse Adoptium\j
 - `./gradlew runServer` — dedicated server in `run-server/` (offline mode, 127.0.0.1 only; EULA accepted by the owner)
 - `./gradlew runClientJoin` / `runClientJoin2` — dev clients "Dev" and "Survivor2" that join that server directly (two-player tests)
 - `./gradlew runClient` — plain dev client (singleplayer), game dir `run/`
+- `java tools/dev/Rcon.java "<command>" ...` — send console commands to the running dev server (RCON, password in run-server/server.properties)
+- `java tools/textures/MakeItemTextures.java` — regenerate placeholder item textures
 
 ## Rules
 
@@ -57,18 +59,23 @@ Set `JAVA_HOME` to a JDK 25 first (locally: `C:\Program Files\Eclipse Adoptium\j
 src/main/java/com/wasteline/
   WastelineMod.java     entry point
   config/               server config spec (all gameplay numbers)
-  registry/             attachments (body, logout_body), data maps (nutrition, item_weight)
+  registry/             attachments (body, medical, logout_body), items + creative tab,
+                        data maps (nutrition, item_weight, medical_use, disease_exposure)
   body/                 BodyState (attachment), BodyParams (config snapshot), BodyRules
                         (metabolism, shock, death), FoodRules, StaminaRules, BodyEvents (wiring)
   lifecycle/            CoastalSpawn, LifecycleEvents (drops, bed spawn, respawn),
                         LogoutBodies + LogoutBodyLedger (logout body)
+  medical/              MedicalState (attachment), Disease (datapack registry), MedicalRules (pure),
+                        MedicalEvents (wiring), BloodType, MedicalParams
   gametest/             GameTests, registered in code
   client/               client-only code: WastelineClient, BodyHud (never loaded on servers)
   (added per phase: disease/ climate/ gear/ food/ scarcity/ infected/ base/ hazard/
    vehicle/ network/ compat/)
 src/main/resources/data/
-  wasteline/data_maps/item/   nutrition.json, item_weight.json (server owners can override)
-  wasteline/damage_type/      blood_loss, killed_while_away
+  wasteline/data_maps/item/   nutrition, item_weight, medical_use, disease_exposure (server owners can override)
+  wasteline/wasteline/disease/ disease definitions (datapack registry wasteline:disease)
+  wasteline/damage_type/      blood_loss, killed_while_away, sickness
+  wasteline/tags/damage_type/ causes_wounds (hits that can open a wound)
   wasteline/tags/damage_type/ no_body_effect (damage that costs no blood/shock)
   minecraft/tags/damage_type/ our damage types added to the bypass_* tags
   wasteline/structure/        GameTest structures (.nbt)

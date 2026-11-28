@@ -1,0 +1,8 @@
+{
+  "stages": [
+    { "duration_seconds": 300, "energy_drain": 0.5 },
+    { "duration_seconds": 600, "energy_drain": 1.0, "health_drain": 0.03, "effects": [ { "effect": "minecraft:weakness" } ] }
+  ],
+  "cured_by": [ "wasteline:antibiotic" ],
+  "recovery_seconds": 240
+}

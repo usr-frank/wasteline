@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 import com.wasteline.WastelineMod;
 import com.wasteline.body.BodyState;
 import com.wasteline.lifecycle.LogoutBodies;
+import com.wasteline.medical.MedicalState;
 
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -29,6 +30,13 @@ public final class WastelineAttachments {
     public static final Supplier<AttachmentType<LogoutBodies.BodyTag>> LOGOUT_BODY = ATTACHMENT_TYPES.register("logout_body",
             () -> AttachmentType.builder(() -> LogoutBodies.BodyTag.NONE)
                     .serialize(LogoutBodies.BodyTag.CODEC)
+                    .build());
+
+    /** Wounds, fracture, medication, diseases and blood type. Saved, owner-synced, NOT copied on death. */
+    public static final Supplier<AttachmentType<MedicalState>> MEDICAL = ATTACHMENT_TYPES.register("medical",
+            () -> AttachmentType.builder(MedicalState::new)
+                    .serialize(MedicalState.CODEC)
+                    .sync((holder, to) -> holder == to, MedicalState.STREAM_CODEC)
                     .build());
 
     private WastelineAttachments() {
