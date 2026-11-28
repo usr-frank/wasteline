@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "function": "wasteline:smoke",
+  "environment": "wasteline:default",
+  "structure": "wasteline:empty_3x3x3",
+  "max_ticks": 20,
+  "required": true
+}

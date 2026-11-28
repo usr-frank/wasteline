@@ -1,0 +1,6 @@
+{
+  "wasteline.configuration.title": "WASTELINE Settings",
+  "wasteline.configuration.section.wasteline.server.toml": "Server Settings",
+  "wasteline.configuration.section.wasteline.server.toml.title": "WASTELINE Server Settings",
+  "wasteline.configuration.configVersion": "Config Version"
+}

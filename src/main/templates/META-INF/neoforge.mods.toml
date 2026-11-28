@@ -1,0 +1,35 @@
+license="${mod_license}"
+issueTrackerURL="https://github.com/usr-frank/wasteline/issues"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+displayURL="https://github.com/usr-frank/wasteline"
+authors="${mod_authors}"
+description='''
+${mod_description}
+'''
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[${neo_version},)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+# Overlaps WASTELINE's body-stat and temperature systems (see docs/DECISIONS.md).
+[[dependencies.${mod_id}]]
+    modId="toughasnails"
+    type="incompatible"
+    reason="WASTELINE has its own thirst and temperature systems."
+    versionRange="[0,)"
+    ordering="NONE"
+    side="BOTH"
