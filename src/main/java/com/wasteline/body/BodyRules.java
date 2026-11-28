@@ -12,8 +12,9 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
 /**
- * The body rules, one server tick at a time. Pure game logic with no event
- * plumbing, so GameTests can drive it directly with known {@link BodyParams}.
+ * The body rules, one server tick at a time. {@link #metabolize} is pure logic
+ * on a {@link BodyState} (GameTests drive it directly with known
+ * {@link BodyParams}); {@link #tick} applies its outcome to a real player.
  */
 public final class BodyRules {
     public static final float TICK_SECONDS = 1f / 20f;
@@ -25,6 +26,12 @@ public final class BodyRules {
             new AttributeModifier(WastelineMod.id("unconscious"), -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     private static final AttributeModifier KNOCKED_OUT_JUMP =
             new AttributeModifier(WastelineMod.id("unconscious"), -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+
+    public enum ShockChange { NONE, KNOCKED_OUT, WOKE_UP }
+
+    /** What one tick of metabolism wants done to the player. */
+    public record Outcome(float heal, float starvationDamage, boolean bledOut, ShockChange shock) {
+    }
 
     private BodyRules() {
     }
@@ -42,39 +49,58 @@ public final class BodyRules {
         s.markInitialized();
     }
 
-    /** One server tick of metabolism, regeneration, shock and death checks. */
-    public static void tick(ServerPlayer player, BodyState s, BodyParams p) {
+    /**
+     * One tick of energy/water drain, digestion, blood regeneration, health
+     * regeneration, starvation and shock. Changes only {@code s}.
+     *
+     * @param sprinting whether the survivor sprinted this tick
+     * @param hurt      whether vanilla health is below maximum
+     */
+    public static Outcome metabolize(BodyState s, BodyParams p, boolean sprinting, boolean hurt) {
         if (!s.isInitialized()) {
             initFresh(s, p);
         }
 
-        // Energy, water and digestion.
-        float drainMul = player.isSprinting() ? p.sprintDrainMultiplier() : 1f;
+        float drainMul = sprinting ? p.sprintDrainMultiplier() : 1f;
         s.setEnergy(Math.min(p.maxEnergy(), s.energy() - p.energyDrain() * drainMul * TICK_SECONDS));
         s.setWater(Math.min(p.maxWater(), s.water() - p.waterDrain() * drainMul * TICK_SECONDS));
         s.setStomach(s.stomach() - p.digestion() * TICK_SECONDS);
 
-        // Blood regeneration.
         if (s.energy() >= p.bloodRegenMinStat() && s.water() >= p.bloodRegenMinStat()) {
             s.setBlood(Math.min(p.maxBlood(), s.blood() + p.bloodRegen() * TICK_SECONDS));
         }
 
-        // Health: regenerates only when well fed and watered; starvation hurts.
-        if (s.energy() >= p.healthRegenMinStat() && s.water() >= p.healthRegenMinStat() && player.isHurt()) {
-            player.heal(p.healthRegen() * TICK_SECONDS);
+        float heal = 0f;
+        if (hurt && s.energy() >= p.healthRegenMinStat() && s.water() >= p.healthRegenMinStat()) {
+            heal = p.healthRegen() * TICK_SECONDS;
         }
+        float starvation = 0f;
         if (s.energy() <= 0f || s.water() <= 0f) {
-            float damage = s.accumulateStarvation(p.starvationDamage() * TICK_SECONDS);
-            if (damage > 0f) {
-                player.hurtServer(player.level(), player.damageSources().starve(), damage);
-            }
+            starvation = s.accumulateStarvation(p.starvationDamage() * TICK_SECONDS);
         }
 
-        tickShock(player, s, p);
+        ShockChange shock = tickShock(s, p);
+        return new Outcome(heal, starvation, s.blood() < p.bloodDeathThreshold(), shock);
+    }
+
+    /** One server tick for a real survivor: metabolism, stamina, then applying the outcome. */
+    public static void tick(ServerPlayer player, BodyState s, BodyParams p) {
+        Outcome o = metabolize(s, p, player.isSprinting(), player.isHurt());
         StaminaRules.tick(player, s, p);
 
-        // Bleeding out.
-        if (s.blood() < p.bloodDeathThreshold() && player.isAlive()) {
+        if (o.heal() > 0f) {
+            player.heal(o.heal());
+        }
+        if (o.starvationDamage() > 0f) {
+            player.hurtServer(player.level(), player.damageSources().starve(), o.starvationDamage());
+        }
+        if (o.shock() == ShockChange.KNOCKED_OUT) {
+            applyKnockOut(player);
+        } else if (o.shock() == ShockChange.WOKE_UP) {
+            setKnockedOutModifiers(player, false);
+            player.syncData(WastelineAttachments.BODY);
+        }
+        if (o.bledOut() && player.isAlive()) {
             player.hurtServer(player.level(), player.damageSources().source(BLOOD_LOSS), Float.MAX_VALUE);
         }
 
@@ -84,44 +110,48 @@ public final class BodyRules {
         }
     }
 
-    /** Applies the body effects of damage the survivor just took. */
-    public static void onDamaged(ServerPlayer player, BodyState s, BodyParams p, float damage) {
+    /** Body effects of damage just taken. Returns true if it knocked the survivor out. Pure. */
+    public static boolean applyDamage(BodyState s, BodyParams p, float damage) {
         if (!s.isInitialized() || damage <= 0f) {
-            return;
+            return false;
         }
         s.setBlood(s.blood() - damage * p.bloodPerDamage());
         s.setShock(Math.min(100f, s.shock() + damage * p.shockPerDamage()));
         if (!s.isUnconscious() && s.shock() >= p.shockKnockout()) {
-            knockOut(player, s, p);
+            s.setUnconsciousTicks(Math.max(1, p.unconsciousMaxTicks()));
+            return true;
+        }
+        return false;
+    }
+
+    public static void onDamaged(ServerPlayer player, BodyState s, BodyParams p, float damage) {
+        if (applyDamage(s, p, damage)) {
+            applyKnockOut(player);
         }
     }
 
-    private static void tickShock(ServerPlayer player, BodyState s, BodyParams p) {
+    private static ShockChange tickShock(BodyState s, BodyParams p) {
         if (s.isUnconscious()) {
             s.setShock(s.shock() - p.shockRecoveryUnconscious() * TICK_SECONDS);
             s.setUnconsciousTicks(s.unconsciousTicks() - 1);
             int elapsed = p.unconsciousMaxTicks() - s.unconsciousTicks();
             if (s.unconsciousTicks() <= 0 || (elapsed >= p.unconsciousMinTicks() && s.shock() <= p.shockWake())) {
-                wakeUp(player, s);
+                s.setUnconsciousTicks(0);
+                return ShockChange.WOKE_UP;
             }
-        } else {
-            s.setShock(s.shock() - p.shockRecovery() * TICK_SECONDS);
-            if (s.shock() >= p.shockKnockout()) {
-                knockOut(player, s, p);
-            }
+            return ShockChange.NONE;
         }
+        s.setShock(s.shock() - p.shockRecovery() * TICK_SECONDS);
+        if (s.shock() >= p.shockKnockout()) {
+            s.setUnconsciousTicks(Math.max(1, p.unconsciousMaxTicks()));
+            return ShockChange.KNOCKED_OUT;
+        }
+        return ShockChange.NONE;
     }
 
-    public static void knockOut(ServerPlayer player, BodyState s, BodyParams p) {
-        s.setUnconsciousTicks(Math.max(1, p.unconsciousMaxTicks()));
+    private static void applyKnockOut(ServerPlayer player) {
         player.setSprinting(false);
         setKnockedOutModifiers(player, true);
-        player.syncData(WastelineAttachments.BODY);
-    }
-
-    public static void wakeUp(ServerPlayer player, BodyState s) {
-        s.setUnconsciousTicks(0);
-        setKnockedOutModifiers(player, false);
         player.syncData(WastelineAttachments.BODY);
     }
 
