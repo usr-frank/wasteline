@@ -4,6 +4,7 @@ import java.util.function.Supplier;
 
 import com.wasteline.WastelineMod;
 import com.wasteline.body.BodyState;
+import com.wasteline.lifecycle.LogoutBodies;
 
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -22,6 +23,12 @@ public final class WastelineAttachments {
             () -> AttachmentType.builder(BodyState::new)
                     .serialize(BodyState.CODEC)
                     .sync((holder, to) -> holder == to, BodyState.STREAM_CODEC)
+                    .build());
+
+    /** Marks a vanilla mannequin as a logged-out survivor's body. Saved with the entity, server-only. */
+    public static final Supplier<AttachmentType<LogoutBodies.BodyTag>> LOGOUT_BODY = ATTACHMENT_TYPES.register("logout_body",
+            () -> AttachmentType.builder(() -> LogoutBodies.BodyTag.NONE)
+                    .serialize(LogoutBodies.BodyTag.CODEC)
                     .build());
 
     private WastelineAttachments() {

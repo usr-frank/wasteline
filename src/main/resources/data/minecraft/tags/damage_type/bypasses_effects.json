@@ -1,5 +1,6 @@
 {
   "values": [
-    "wasteline:blood_loss"
+    "wasteline:blood_loss",
+    "wasteline:killed_while_away"
   ]
 }

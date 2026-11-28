@@ -1,6 +1,7 @@
 {
   "death.attack.wasteline.blood_loss": "%1$s bled out",
   "death.attack.wasteline.blood_loss.player": "%1$s bled out while fighting %2$s",
+  "death.attack.wasteline.killed_while_away": "%1$s was killed while away",
   "message.wasteline.vomit": "You threw up. Your stomach was too full.",
   "hud.wasteline.health": "Health",
   "hud.wasteline.blood": "Blood",
