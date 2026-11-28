@@ -1,6 +1,7 @@
 {
   "placement": {
     "type": "minecraft:random_spread",
+    "exclusion_zone": { "other_set": "wasteline:spawn_town", "chunk_count": 10 },
     "salt": 71830551,
     "separation": 12,
     "spacing": 28
