@@ -276,8 +276,8 @@ Goal: infected hunt by sight and sound, and can be evaded.
 
 - Compat module for TaCZ: guns and ammo enter the Scarcity Engine as military-tier loot; gunshots create noise that infected hear; weapon condition where TaCZ allows it.
 
-* [ ] The mod runs normally without TaCZ installed
-* [ ] With TaCZ, gunshots draw infected
+* [x] The mod runs normally without TaCZ installed
+* [ ] With TaCZ, gunshots draw infected (rule tested; needs an owner playtest with TaCZ installed)
 
 ### Phase 7 — Holdfast (L)
 

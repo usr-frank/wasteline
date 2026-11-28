@@ -45,6 +45,8 @@
   "item.wasteline.sewing_kit": "Sewing Kit",
   "item.wasteline.duct_tape": "Duct Tape",
   "item.wasteline.whetstone": "Whetstone",
+  "item.wasteline.weapon_cleaning_kit": "Weapon Cleaning Kit",
+  "message.wasteline.gun_jammed": "*click* The gun jammed.",
   "item.wasteline.chlorine_tablets": "Chlorine Tablets",
   "condition.wasteline.pristine": "Pristine",
   "condition.wasteline.worn": "Worn",

@@ -64,6 +64,8 @@ public final class ScarcityData {
     }
 
     private static volatile Map<Identifier, LootType> lootTypes = Map.of();
+    private static volatile Map<Identifier, LootType> baseTypes = Map.of();
+    private static volatile Map<Identifier, LootType> optionalTypes = Map.of();
     private static volatile List<Zone> zones = List.of();
     private static volatile List<StarterKit> starterKits = List.of();
 
@@ -81,21 +83,15 @@ public final class ScarcityData {
     static void addListeners(AddServerReloadListenersEvent event) {
         event.addListener(WastelineMod.id("scarcity_items"),
                 new Loader<>(LootType.CODEC.listOf(), "wasteline/scarcity/items", map -> {
-                    Map<Identifier, LootType> out = new LinkedHashMap<>();
-                    map.forEach((file, list) -> {
-                        for (LootType t : list) {
-                            // Key = the item id (e.g. wasteline:bandage); a second entry for the same item gets "_2".
-                            Identifier base = Identifier.parse(t.item().typeHolder().getRegisteredName());
-                            Identifier key = base;
-                            for (int n = 2; out.containsKey(key); n++) {
-                                key = Identifier.fromNamespaceAndPath(base.getNamespace(), base.getPath() + "_" + n);
-                            }
-                            out.put(key, t);
-                        }
-                    });
-                    lootTypes = Map.copyOf(out);
-                    WastelineMod.LOGGER.info("Scarcity Engine: {} loot types", out.size());
+                    baseTypes = keyed(map);
+                    merge();
                 }));
+        // Loot for the optional TaCZ gun mod: only read when TaCZ is installed (its items exist only then).
+        event.addListener(WastelineMod.id("scarcity_items_tacz"),
+                new Loader<>(LootType.CODEC.listOf(), "wasteline/scarcity/items_tacz", map -> {
+                    optionalTypes = keyed(map);
+                    merge();
+                }, com.wasteline.compat.tacz.TaczCompat::present));
         event.addListener(WastelineMod.id("scarcity_zones"),
                 new Loader<>(Zone.CODEC.listOf(), "wasteline/scarcity/zones", map -> {
                     List<Zone> out = new ArrayList<>();
@@ -106,13 +102,48 @@ public final class ScarcityData {
                 new Loader<>(StarterKit.CODEC, "wasteline/scarcity/starter_kits", map -> starterKits = List.copyOf(map.values())));
     }
 
+    /** Keys each loot type by its item id (e.g. wasteline:bandage); repeats of an item get "_2", "_3"... */
+    private static Map<Identifier, LootType> keyed(Map<Identifier, List<LootType>> files) {
+        Map<Identifier, LootType> out = new LinkedHashMap<>();
+        files.forEach((file, list) -> {
+            for (LootType t : list) {
+                Identifier base = Identifier.parse(t.item().typeHolder().getRegisteredName());
+                Identifier key = base;
+                for (int n = 2; out.containsKey(key); n++) {
+                    key = Identifier.fromNamespaceAndPath(base.getNamespace(), base.getPath() + "_" + n);
+                }
+                out.put(key, t);
+            }
+        });
+        return out;
+    }
+
+    private static void merge() {
+        Map<Identifier, LootType> all = new LinkedHashMap<>(baseTypes);
+        optionalTypes.forEach(all::putIfAbsent);
+        lootTypes = Map.copyOf(all);
+        WastelineMod.LOGGER.info("Scarcity Engine: {} loot types", all.size());
+    }
+
     /** Decodes every JSON file in a folder, then hands the results over. */
     private static final class Loader<T> extends SimpleJsonResourceReloadListener<T> {
         private final java.util.function.Consumer<Map<Identifier, T>> sink;
+        private final java.util.function.BooleanSupplier enabled;
 
         Loader(Codec<T> codec, String folder, java.util.function.Consumer<Map<Identifier, T>> sink) {
+            this(codec, folder, sink, () -> true);
+        }
+
+        Loader(Codec<T> codec, String folder, java.util.function.Consumer<Map<Identifier, T>> sink,
+               java.util.function.BooleanSupplier enabled) {
             super(codec, FileToIdConverter.json(folder));
             this.sink = sink;
+            this.enabled = enabled;
+        }
+
+        @Override
+        protected Map<Identifier, T> prepare(ResourceManager manager, ProfilerFiller profiler) {
+            return enabled.getAsBoolean() ? super.prepare(manager, profiler) : new java.util.HashMap<>();
         }
 
         @Override

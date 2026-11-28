@@ -50,6 +50,7 @@
     "wasteline:sewing_kit": { "grams": 200 },
     "wasteline:duct_tape": { "grams": 300 },
     "wasteline:whetstone": { "grams": 400 },
+    "wasteline:weapon_cleaning_kit": { "grams": 350 },
     "wasteline:chlorine_tablets": { "grams": 30 },
     "wasteline:rag": { "grams": 40 },
     "wasteline:bandage": { "grams": 50 },

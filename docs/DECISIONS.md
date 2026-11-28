@@ -3,6 +3,22 @@
 Newest first. Each entry: date, decision, reason. Later sessions must not undo these without a new entry.
 
 
+## 2026-11-28 — Phase 6 gunfire (TaCZ compat)
+
+**No compile-time or bundled TaCZ dependency.** TaCZ Renovated is an unofficial port published only on CurseForge and GitHub; the agent did not download or run it. Instead, its public source (github.com/q14433686-arch/TaCZ_Renovated, branch `26.1.2`) was read to confirm the API, and `compat/tacz/TaczCompat` subscribes to its events by class name at runtime, only when `ModList.isLoaded("tacz")`:
+- `com.tacz.guns.api.event.common.GunShootEvent` — one per trigger pull, `ICancellableEvent`, posted on `NeoForge.EVENT_BUS` with `LogicalSide.SERVER` in `LivingEntityShoot.shootInternal`;
+- `com.tacz.guns.api.event.common.GunFireEvent` — one per round fired, posted on the same bus in `ModernKineticGunScriptAPI.runShootCycle`;
+- getters used: `getShooter()` (LivingEntity) and `getGunItemStack()` (ItemStack).
+If the classes are missing (a different TaCZ fork), compat logs an error and stays off; WASTELINE keeps working.
+
+**Gunshots** (`compat/tacz/Gunfire`, gun-mod agnostic): every round fired alerts infected within `gunshotNoise` (80 blocks) through the same `Infected.alertNear` as other noises. Suppressors are not detected yet (that would need TaCZ's attachment API).
+
+**Weapon condition**: TaCZ guns have no vanilla durability, so WASTELINE keeps condition in its own `wasteline:condition` component: each shot has a 3% chance to cost 1 point; a trigger pull jams by condition state (pristine 0%, worn 1%, damaged 3%, badly damaged 8%, ruined 100%) — the shot is cancelled with a click. A new **weapon cleaning kit** repairs anything in the `wasteline:guns` item tag (which lists `tacz:modern_kinetic_gun` as an optional entry) by 25 up to 100.
+
+**Gun loot**: TaCZ guns and ammo join the Scarcity Engine from `data/wasteline/wasteline/scarcity/items_tacz/`, a folder that is read only when TaCZ is installed (its items don't exist otherwise). Guns are `tacz:modern_kinetic_gun` with `minecraft:custom_data` `{"GunId": ...}`, ammo `tacz:ammo` with `{"AmmoId": ...}` (keys confirmed in TaCZ's `GunItemDataAccessor` / `AmmoItemDataAccessor`). **Not verified**: the specific gun/ammo ids of TaCZ's default gun pack (`tacz:glock_17`, `tacz:m870`, `tacz:ak47`, `tacz:m4a1`, `tacz:9mm`, `tacz:12g`, `tacz:762x39`, `tacz:556x45`) — check them in-game with TaCZ installed and fix the JSON if needed. Pistols and shotguns are police/hunting tier 2+, rifles military tier 3-4.
+
+**Acceptance**: "runs normally without TaCZ" passes (the whole test suite runs without it, and a test checks no TaCZ loot loads). "With TaCZ, gunshots draw infected" is covered by a GameTest of the shot rule, but has **not** been checked with TaCZ actually installed — that needs an owner playtest (install TaCZ Renovated 1.1.8 R3-hotfix4 for 26.1.2 next to WASTELINE, fire near an infected).
+
 ## 2026-11-28 — Phase 5 infected and wildlife
 
 **Models: vanilla humanoid (zombie) and polar-bear models with WASTELINE's own textures, not GeckoLib yet.** The roadmap asks for original GeckoLib models. Hand-writing animated GeckoLib geometry now would produce throwaway art ahead of the "more realistic" art pass, so infected render with the vanilla zombie model and generated 64×64 textures (`tools/textures/MakeEntityTextures.java`; no Mojang textures are copied), and the bear with the polar bear model and a brown coat. GeckoLib 5.5.3 stays pinned for when real models exist. **Owner: overrule this if you want GeckoLib now.**

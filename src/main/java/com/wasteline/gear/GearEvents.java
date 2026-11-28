@@ -16,6 +16,10 @@ import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 /** Repair kits: hold use with the kit, the item to repair in the other hand. */
 @EventBusSubscriber(modid = WastelineMod.MOD_ID)
 public final class GearEvents {
+    /** Guns a weapon cleaning kit can service (TaCZ guns are listed as optional entries). */
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> GUNS =
+            net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, WastelineMod.id("guns"));
+
     private GearEvents() {
     }
 
@@ -27,9 +31,11 @@ public final class GearEvents {
         boolean clothing = item.typeHolder().getData(WastelineDataMaps.CLOTHING) != null && !item.isDamageableItem();
         boolean blade = item.isDamageableItem()
                 && (item.is(ItemTags.SWORDS) || item.is(ItemTags.AXES) || item.is(ItemTags.SPEARS));
+        boolean gun = item.is(GUNS);
         return switch (kit.target()) {
             case "clothing" -> clothing;
             case "blades" -> blade;
+            case "guns" -> gun;
             case "any" -> clothing || item.isDamageableItem();
             default -> false;
         };

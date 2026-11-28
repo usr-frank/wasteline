@@ -85,6 +85,7 @@ public final class WastelineItems {
     public static final DeferredItem<Item> SEWING_KIT = kit("sewing_kit", 8);
     public static final DeferredItem<Item> DUCT_TAPE = kit("duct_tape", 6);
     public static final DeferredItem<Item> WHETSTONE = kit("whetstone", 16);
+    public static final DeferredItem<Item> WEAPON_CLEANING_KIT = kit("weapon_cleaning_kit", 10);
     // ----------------------------------------------------------- water
     public static final DeferredItem<Item> CHLORINE_TABLETS = medical("chlorine_tablets", 8, 1f, ItemUseAnimation.NONE, SoundEvents.GENERIC_DRINK);
 

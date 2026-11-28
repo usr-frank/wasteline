@@ -4,9 +4,9 @@ Read this file, `docs/DECISIONS.md` and the current phase in `docs/ROADMAP.md` b
 
 ## Current phase
 
-**Phase 5 — Infected and wildlife: complete (2026-11-28).** Next: Phase 6 — Gunfire (TaCZ compat). Phase 5 ends the public-alpha milestone in the roadmap.
+**Phase 6 — Gunfire: built (2026-11-28); one criterion awaits an owner playtest with TaCZ installed.** Next: Phase 7 — Holdfast (base building). Phase 5 ended the public-alpha milestone.
 
-Phase 0 (setup) and Phase 1 (body stats, HUD) complete 2026-11-27. Phase 2 (medical) complete 2026-11-28. Phase 3 (climate, clothing) complete 2026-11-28. Phase 4 (Scarcity Engine) complete 2026-11-28.
+Phase 0 (setup) and Phase 1 (body stats, HUD) complete 2026-11-27. Phase 2 (medical) complete 2026-11-28. Phase 3 (climate, clothing) complete 2026-11-28. Phase 4 (Scarcity Engine) complete 2026-11-28. Phase 5 (infected) complete 2026-11-28.
 
 Note: in 26.1 the server config is written to `<game dir>/config/wasteline-server.toml` (not `world/serverconfig/`).
 
@@ -19,10 +19,10 @@ Note: in 26.1 the server config is written to `<game dir>/config/wasteline-serve
 | Java | 25 (Temurin) |
 | ModDevGradle | 2.0.148 |
 | Gradle (wrapper) | 9.2.1 |
-| GeckoLib (from Phase 5) | 5.5.3 — `com.geckolib:geckolib-neoforge-26.1.2` |
+| GeckoLib (pinned, not used yet: see DECISIONS Phase 5) | 5.5.3 — `com.geckolib:geckolib-neoforge-26.1.2` |
 | Curios (required since Phase 3) | 15.0.0+26.1.2 |
 | Simple Voice Chat API (Phase 10) | 2.6.27 |
-| TaCZ Renovated (Phase 6, optional) | 1.1.8 R3-hotfix4, CurseForge only |
+| TaCZ Renovated (optional, runtime bridge only) | 1.1.8 R3-hotfix4, CurseForge only |
 
 Mod ID `wasteline`, base package `com.wasteline`, license MIT (code only).
 
@@ -72,6 +72,7 @@ src/main/java/com/wasteline/
                         InfectedEvents (hearing, spawning, vanilla hostiles off, wolves)
   scarcity/             ScarcityData (JSON reload listeners), SpawnPoints + LootLedger (SavedData),
                         ScarcityEngine (pure per-tick work), ScarcityEvents (world adapter, discovery), ScarcityCommands
+  compat/tacz/          TaczCompat (runtime event bridge, no compile dependency), Gunfire (noise, wear, jams)
   network/              WastelinePayloads (client-to-server requests carry no data)
   medical/              MedicalState (attachment), Disease (datapack registry), MedicalRules (pure),
                         MedicalEvents (wiring), BloodType, MedicalParams

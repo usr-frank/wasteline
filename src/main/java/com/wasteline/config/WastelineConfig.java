@@ -456,6 +456,22 @@ public final class WastelineConfig {
 
     static { BUILDER.pop(); }
 
+    // ------------------------------------------------------------ gunfire (TaCZ compat)
+    static { BUILDER.comment("Guns, when the TaCZ gun mod is installed. Without TaCZ these do nothing.").push("gunfire"); }
+
+    public static final ModConfigSpec.DoubleValue GUNSHOT_NOISE = BUILDER
+            .comment("How far (blocks) infected hear a gunshot.")
+            .defineInRange("gunshotNoise", 80.0, 0.0, 512.0);
+    public static final ModConfigSpec.DoubleValue GUN_WEAR_CHANCE_PER_SHOT = BUILDER
+            .comment("Chance per shot that the gun loses 1 condition point.")
+            .defineInRange("gunWearChancePerShot", 0.03, 0.0, 1.0);
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> GUN_JAM_CHANCE = BUILDER
+            .comment("Chance a trigger pull jams, by gun condition state: \"state:chance\".")
+            .defineListAllowEmpty("gunJamChance", List.of("pristine:0.0", "worn:0.01", "damaged:0.03",
+                    "badly_damaged:0.08", "ruined:1.0"), () -> "pristine:0.0", o -> o instanceof String s && s.contains(":"));
+
+    static { BUILDER.pop(); }
+
     public static final ModConfigSpec SERVER_SPEC = BUILDER.build();
 
     private WastelineConfig() {

@@ -38,6 +38,7 @@ public final class WastelineGameTests {
         ClimateGameTests.registerAll();
         ScarcityGameTests.registerAll();
         InfectedGameTests.registerAll();
+        GunfireGameTests.registerAll();
     }
 
     private WastelineGameTests() {

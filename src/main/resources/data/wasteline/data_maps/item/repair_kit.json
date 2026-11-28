@@ -2,6 +2,7 @@
   "values": {
     "wasteline:sewing_kit": { "target": "clothing", "amount": 30, "cap": 70 },
     "wasteline:duct_tape": { "target": "any", "amount": 20, "cap": 70 },
-    "wasteline:whetstone": { "target": "blades", "amount": 25, "cap": 100 }
+    "wasteline:whetstone": { "target": "blades", "amount": 25, "cap": 100 },
+    "wasteline:weapon_cleaning_kit": { "target": "guns", "amount": 25, "cap": 100 }
   }
 }

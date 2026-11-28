@@ -3,6 +3,7 @@ package com.wasteline;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
+import com.wasteline.compat.tacz.TaczCompat;
 import com.wasteline.config.WastelineConfig;
 import com.wasteline.gametest.WastelineGameTests;
 import com.wasteline.registry.WastelineAttachments;
@@ -30,6 +31,7 @@ public final class WastelineMod {
         WastelineItems.register(modEventBus);
         WastelineEntities.register(modEventBus);
         WastelineGameTests.register(modEventBus);
+        TaczCompat.init();
         LOGGER.info("WASTELINE loaded");
     }
 
