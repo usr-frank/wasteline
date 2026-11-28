@@ -19,4 +19,9 @@ Requires JDK 25.
 
 ## License
 
-Code: [MIT](LICENSE). Art assets will be licensed separately.
+- Code: [MIT](LICENSE).
+- Build files derived from the NeoForge MDK template: [MIT, NeoForged project](TEMPLATE_LICENSE.txt).
+- Gradle wrapper (`gradlew`, `gradle/wrapper/`): Apache 2.0, Gradle Inc.
+- Art assets (textures, models, sounds): will be licensed separately before the first art lands.
+
+Minecraft is a trademark of Mojang Studios. DayZ is a trademark of Bohemia Interactive. WASTELINE uses no assets, names or code from either.
