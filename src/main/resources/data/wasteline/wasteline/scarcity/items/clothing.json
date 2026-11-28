@@ -1,0 +1,17 @@
+[
+  { "item": { "id": "wasteline:wool_beanie" }, "nominal": 20, "min": 8, "lifetime_seconds": 5400, "restock_seconds": 900, "usage": ["town"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:hoodie" }, "nominal": 20, "min": 8, "lifetime_seconds": 5400, "restock_seconds": 900, "usage": ["town"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:jeans" }, "nominal": 20, "min": 8, "lifetime_seconds": 5400, "restock_seconds": 900, "usage": ["town"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:sneakers" }, "nominal": 20, "min": 8, "lifetime_seconds": 5400, "restock_seconds": 900, "usage": ["town"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:raincoat" }, "nominal": 10, "min": 4, "lifetime_seconds": 5400, "restock_seconds": 1200, "usage": ["town", "farm"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:wool_gloves" }, "nominal": 15, "min": 6, "lifetime_seconds": 5400, "restock_seconds": 900, "usage": ["town", "farm"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:leather_belt" }, "nominal": 10, "min": 4, "lifetime_seconds": 5400, "restock_seconds": 1200, "usage": ["town"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:sunglasses" }, "nominal": 10, "min": 4, "lifetime_seconds": 5400, "restock_seconds": 1200, "usage": ["town"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:bandana" }, "nominal": 15, "min": 6, "lifetime_seconds": 5400, "restock_seconds": 900, "usage": ["town", "farm"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:small_backpack" }, "nominal": 10, "min": 4, "lifetime_seconds": 5400, "restock_seconds": 1200, "usage": ["town"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:field_jacket" }, "nominal": 12, "min": 4, "lifetime_seconds": 5400, "restock_seconds": 1200, "usage": ["hunting", "military"], "tiers": [2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:cargo_pants" }, "nominal": 12, "min": 4, "lifetime_seconds": 5400, "restock_seconds": 1200, "usage": ["hunting", "military"], "tiers": [2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:hiking_boots" }, "nominal": 12, "min": 4, "lifetime_seconds": 5400, "restock_seconds": 1200, "usage": ["hunting", "military"], "tiers": [2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:hunting_backpack" }, "nominal": 6, "min": 2, "lifetime_seconds": 5400, "restock_seconds": 1800, "usage": ["hunting"], "tiers": [2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:tactical_vest" }, "nominal": 6, "min": 2, "lifetime_seconds": 5400, "restock_seconds": 1800, "usage": ["police", "military"], "tiers": [3, 4], "quantity_min": 1, "quantity_max": 1 }
+]

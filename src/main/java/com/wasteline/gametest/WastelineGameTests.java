@@ -36,6 +36,7 @@ public final class WastelineGameTests {
         BodyGameTests.registerAll();
         MedicalGameTests.registerAll();
         ClimateGameTests.registerAll();
+        ScarcityGameTests.registerAll();
     }
 
     private WastelineGameTests() {

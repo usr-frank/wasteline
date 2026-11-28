@@ -170,7 +170,11 @@ final class MedicalGameTests {
 
     private static void woundsFromHits(GameTestHelper h) {
         MedicalState m = new MedicalState();
-        h.assertTrue(MedicalRules.rollWound(m, certain(), 3f, RANDOM), "a wounding hit opens a wound");
+        boolean opened = false;
+        for (int i = 0; i < 20 && !opened; i++) {
+            opened = MedicalRules.rollWound(m, certain(), 3f, RANDOM); // capped at 95% per hit
+        }
+        h.assertTrue(opened, "a wounding hit opens a wound");
         h.assertTrue(MedicalRules.bleedPerSecond(m, mp()) == mp().bleedRate(), "one open wound bleeds at bleedRate");
         for (int i = 0; i < 100; i++) {
             MedicalRules.rollWound(m, certain(), 3f, RANDOM);

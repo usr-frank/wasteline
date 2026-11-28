@@ -47,6 +47,12 @@ public final class WastelineAttachments {
                     .sync((holder, to) -> holder == to, ClimateState.STREAM_CODEC)
                     .build());
 
+    /** Marks an item entity as Scarcity Engine loot (type and despawn time). Saved with the entity. */
+    public static final Supplier<AttachmentType<com.wasteline.scarcity.ScarcityEvents.LootTag>> LOOT = ATTACHMENT_TYPES.register("loot",
+            () -> AttachmentType.builder(() -> com.wasteline.scarcity.ScarcityEvents.LootTag.NONE)
+                    .serialize(com.wasteline.scarcity.ScarcityEvents.LootTag.CODEC)
+                    .build());
+
     private WastelineAttachments() {
     }
 

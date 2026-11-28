@@ -116,6 +116,17 @@ public final class WastelineDataMaps {
             .builder(WastelineMod.id("repair_kit"), Registries.ITEM, RepairKit.CODEC)
             .build();
 
+    /** A block that marks a loot spawn point (one block above it) with these usages, e.g. beds = town. */
+    public record LootPoint(List<String> usage) {
+        public static final Codec<LootPoint> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.listOf().fieldOf("usage").forGetter(LootPoint::usage)
+        ).apply(i, LootPoint::new));
+    }
+
+    public static final DataMapType<net.minecraft.world.level.block.Block, LootPoint> LOOT_POINT = DataMapType
+            .builder(WastelineMod.id("loot_point"), Registries.BLOCK, LootPoint.CODEC)
+            .build();
+
     public static final DataMapType<Item, Clothing> CLOTHING = DataMapType
             .builder(WastelineMod.id("clothing"), Registries.ITEM, Clothing.CODEC)
             .synced(Clothing.CODEC, false) // tooltips show warmth on the client
@@ -147,5 +158,6 @@ public final class WastelineDataMaps {
         event.register(CLOTHING);
         event.register(PERISHABLE);
         event.register(REPAIR_KIT);
+        event.register(LOOT_POINT);
     }
 }

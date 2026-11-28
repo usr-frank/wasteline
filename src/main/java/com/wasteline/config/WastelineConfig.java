@@ -351,6 +351,40 @@ public final class WastelineConfig {
 
     static { BUILDER.pop(); }
 
+    // ------------------------------------------------------------ scarcity engine
+    static { BUILDER.comment("The Scarcity Engine: server-wide loot economy. Loot types live in data/<ns>/wasteline/scarcity/.").push("scarcity"); }
+
+    public static final ModConfigSpec.BooleanValue SCARCITY_ENABLED = BUILDER
+            .comment("Spawn and clean up loot.")
+            .define("enabled", true);
+    public static final ModConfigSpec.IntValue EXCLUSION_RADIUS = BUILDER
+            .comment("Loot never spawns within this many blocks of a player.")
+            .defineInRange("exclusionRadius", 48, 0, 512);
+    public static final ModConfigSpec.IntValue SPAWN_ATTEMPTS_PER_TICK = BUILDER
+            .comment("Spawn point checks per server tick (spreads the work; raise to restock faster).")
+            .defineInRange("spawnAttemptsPerTick", 8, 0, 1000);
+    public static final ModConfigSpec.IntValue CLEANUP_CHECKS_PER_TICK = BUILDER
+            .comment("Spawned-loot records checked per server tick for despawn or pickup.")
+            .defineInRange("cleanupChecksPerTick", 64, 0, 10000);
+    public static final ModConfigSpec.IntValue MAX_SPAWNS_PER_RESTOCK = BUILDER
+            .comment("Most items of one type spawned per restock cycle.")
+            .defineInRange("maxSpawnsPerRestock", 4, 1, 1000);
+    public static final ModConfigSpec.IntValue MAX_SPAWN_POINTS = BUILDER
+            .comment("Upper limit on discovered spawn points in the overworld.")
+            .defineInRange("maxSpawnPoints", 50000, 0, 1000000);
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> TIER_RINGS = BUILDER
+            .comment("Loot tier by distance from world spawn, as \"maxDistance:tier\" (first match wins).",
+                    "Beyond the last ring the tier is outerTier. JSON zones override these.")
+            .defineListAllowEmpty("tierRings", List.of("800:1", "2000:2", "4000:3"), () -> "800:1",
+                    o -> o instanceof String s && s.contains(":"));
+    public static final ModConfigSpec.IntValue OUTER_TIER = BUILDER
+            .defineInRange("outerTier", 4, 1, 10);
+    public static final ModConfigSpec.BooleanValue STARTER_KIT = BUILDER
+            .comment("Give fresh survivors a starter kit (data/<ns>/wasteline/scarcity/starter_kits/).")
+            .define("starterKit", true);
+
+    static { BUILDER.pop(); }
+
     public static final ModConfigSpec SERVER_SPEC = BUILDER.build();
 
     private WastelineConfig() {

@@ -1,0 +1,8 @@
+[
+  { "item": { "id": "minecraft:bread" }, "nominal": 30, "min": 12, "lifetime_seconds": 3600, "restock_seconds": 600, "usage": ["town"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 2 },
+  { "item": { "id": "minecraft:apple" }, "nominal": 30, "min": 12, "lifetime_seconds": 3600, "restock_seconds": 600, "usage": ["town", "farm"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 3 },
+  { "item": { "id": "minecraft:carrot" }, "nominal": 30, "min": 12, "lifetime_seconds": 3600, "restock_seconds": 600, "usage": ["farm"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 4 },
+  { "item": { "id": "minecraft:potato" }, "nominal": 30, "min": 12, "lifetime_seconds": 3600, "restock_seconds": 600, "usage": ["farm"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 4 },
+  { "item": { "id": "minecraft:honey_bottle" }, "nominal": 8, "min": 3, "lifetime_seconds": 3600, "restock_seconds": 1200, "usage": ["town", "farm"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "minecraft:potion", "components": { "minecraft:potion_contents": { "potion": "minecraft:water" } } }, "nominal": 30, "min": 12, "lifetime_seconds": 3600, "restock_seconds": 600, "usage": ["town", "farm"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 }
+]

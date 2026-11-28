@@ -1,0 +1,16 @@
+[
+  { "item": { "id": "wasteline:rag" }, "nominal": 60, "min": 30, "lifetime_seconds": 3600, "restock_seconds": 600, "usage": ["town", "medic"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 3 },
+  { "item": { "id": "wasteline:bandage" }, "nominal": 30, "min": 15, "lifetime_seconds": 3600, "restock_seconds": 600, "usage": ["medic"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 2 },
+  { "item": { "id": "wasteline:disinfectant_spray" }, "nominal": 15, "min": 6, "lifetime_seconds": 3600, "restock_seconds": 900, "usage": ["medic"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:splint" }, "nominal": 10, "min": 4, "lifetime_seconds": 3600, "restock_seconds": 900, "usage": ["medic"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:morphine_autoinjector" }, "nominal": 8, "min": 3, "lifetime_seconds": 3600, "restock_seconds": 1200, "usage": ["medic", "police", "military"], "tiers": [2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:epinephrine_autoinjector" }, "nominal": 8, "min": 3, "lifetime_seconds": 3600, "restock_seconds": 1200, "usage": ["medic", "military"], "tiers": [2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:tetracycline_pills" }, "nominal": 15, "min": 6, "lifetime_seconds": 3600, "restock_seconds": 900, "usage": ["medic"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 2 },
+  { "item": { "id": "wasteline:charcoal_tablets" }, "nominal": 15, "min": 6, "lifetime_seconds": 3600, "restock_seconds": 900, "usage": ["medic", "town"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 2 },
+  { "item": { "id": "wasteline:multivitamins" }, "nominal": 15, "min": 6, "lifetime_seconds": 3600, "restock_seconds": 900, "usage": ["medic", "town"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:blood_test_kit" }, "nominal": 6, "min": 2, "lifetime_seconds": 3600, "restock_seconds": 1800, "usage": ["medic"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:blood_bag_empty" }, "nominal": 6, "min": 2, "lifetime_seconds": 3600, "restock_seconds": 1800, "usage": ["medic"], "tiers": [2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:saline_bag" }, "nominal": 6, "min": 2, "lifetime_seconds": 3600, "restock_seconds": 1800, "usage": ["medic"], "tiers": [2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:iv_kit" }, "nominal": 6, "min": 2, "lifetime_seconds": 3600, "restock_seconds": 1800, "usage": ["medic"], "tiers": [2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:chlorine_tablets" }, "nominal": 20, "min": 8, "lifetime_seconds": 3600, "restock_seconds": 900, "usage": ["town", "medic"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 2 }
+]

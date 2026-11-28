@@ -255,9 +255,9 @@ Goal: loot spawns by tier, stays scarce and never respawns under a player's nose
 - No spawning within a configured distance of any player.
 - Admin commands: economy status and reload.
 
-* [ ] Item counts move toward nominal within the restock window
-* [ ] No loot spawns inside the player exclusion radius
-* [ ] Under 2 ms average tick time with 2,000 spawn points
+* [x] Item counts move toward nominal within the restock window
+* [x] No loot spawns inside the player exclusion radius
+* [x] Under 2 ms average tick time with 2,000 spawn points
 
 ### Phase 5 — Infected and wildlife (L)
 

@@ -1,0 +1,15 @@
+[
+  { "item": { "id": "wasteline:sewing_kit" }, "nominal": 10, "min": 4, "lifetime_seconds": 3600, "restock_seconds": 1200, "usage": ["town"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:duct_tape" }, "nominal": 12, "min": 4, "lifetime_seconds": 3600, "restock_seconds": 1200, "usage": ["town", "industrial"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:whetstone" }, "nominal": 8, "min": 3, "lifetime_seconds": 3600, "restock_seconds": 1200, "usage": ["industrial", "hunting"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "minecraft:iron_axe" }, "nominal": 8, "min": 3, "lifetime_seconds": 3600, "restock_seconds": 1200, "usage": ["industrial"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "minecraft:stone_axe" }, "nominal": 10, "min": 4, "lifetime_seconds": 3600, "restock_seconds": 900, "usage": ["farm", "industrial"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "minecraft:bow" }, "nominal": 6, "min": 2, "lifetime_seconds": 3600, "restock_seconds": 1800, "usage": ["hunting"], "tiers": [2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "minecraft:arrow" }, "nominal": 30, "min": 10, "lifetime_seconds": 3600, "restock_seconds": 900, "usage": ["hunting"], "tiers": [2, 3, 4], "quantity_min": 4, "quantity_max": 12 },
+  { "item": { "id": "minecraft:iron_sword" }, "nominal": 6, "min": 2, "lifetime_seconds": 3600, "restock_seconds": 1800, "usage": ["police", "military"], "tiers": [3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "minecraft:flint_and_steel" }, "nominal": 8, "min": 3, "lifetime_seconds": 3600, "restock_seconds": 1200, "usage": ["town", "industrial"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "minecraft:torch" }, "nominal": 20, "min": 8, "lifetime_seconds": 3600, "restock_seconds": 600, "usage": ["town", "industrial"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 4 },
+  { "item": { "id": "minecraft:bucket" }, "nominal": 6, "min": 2, "lifetime_seconds": 3600, "restock_seconds": 1200, "usage": ["farm"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "minecraft:fishing_rod" }, "nominal": 6, "min": 2, "lifetime_seconds": 3600, "restock_seconds": 1200, "usage": ["farm"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "minecraft:shears" }, "nominal": 6, "min": 2, "lifetime_seconds": 3600, "restock_seconds": 1200, "usage": ["farm"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 }
+]

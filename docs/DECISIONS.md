@@ -3,6 +3,24 @@
 Newest first. Each entry: date, decision, reason. Later sessions must not undo these without a new entry.
 
 
+## 2026-11-28 — Phase 4 Scarcity Engine
+
+**Loot economy as datapack JSON, reloadable**: `data/<ns>/wasteline/scarcity/items/*.json` are arrays of loot types in the roadmap's format (`item`, `nominal`, `min`, `lifetime_seconds`, `restock_seconds`, `usage`, `tiers`, `quantity_min/max`). Loaded by reload listeners, so `/reload` or `/wasteline economy reload` applies changes without a restart. Items are read as `ItemStackTemplate`, because in 26.1 a full `ItemStack` cannot be decoded while reload listeners run (item components aren't bound yet). Each type's key is its item id (`_2`, `_3` for repeats). 48 default types cover medical, clothing, tools and food.
+
+**Spawn points** (`wasteline:spawn_points` SavedData, overworld) are positions with usages: town, medic, industrial, farm, hunting, police, military. They are discovered automatically in newly generated chunks one block above marker blocks from the `wasteline:loot_point` block data map (beds/crafting tables/chests → town, brewing stands/cauldrons → medic, anvils/smithing tables → industrial, composters/hay → farm, fletching tables → hunting); only chunk sections whose palette contains a marker are scanned. Admins add or remove points with `/wasteline spawnpoint add <usage,...>` / `remove [radius]`. Vanilla worlds have no police or military markers; those points come from admins now and from the custom world later (Phase 10). Chunks explored before Phase 4 get no automatic points.
+
+**Tiers**: JSON zones (`wasteline/scarcity/zones/*.json`: tier, x, z, radius; highest matching wins) override distance rings around world spawn from config (`800:1, 2000:2, 4000:3`, beyond = 4). None of the default zones are defined; the rings give a coast-to-inland feel on vanilla maps.
+
+**Ledger** (`wasteline:loot_ledger` SavedData) records every item the engine put on the ground (entity, type, position, despawn time) and when each type was last restocked; counts per type come from it. Loot is a normal item entity with unlimited vanilla lifetime and a `wasteline:loot` attachment; the engine despawns it after `lifetime_seconds`. Picked-up loot leaves the count, so the type restocks. Loot whose time ran out in an unloaded chunk is removed from the books at once and refuses to rejoin the world when its chunk loads.
+
+**Per-tick work, spread out**: each server tick checks up to 64 ledger entries (despawn or pickup) and makes up to 8 spawn-point checks, round-robin across types. A type is due when it is below `min` (immediately) or below `nominal` and its restock timer has run; it spawns up to 4 per cycle. A spot must be in an entity-ticking chunk, free, of a matching usage and tier, and at least `exclusionRadius` (48) blocks from every non-spectator player. Measured: ~0.015 ms per tick with 2,000 points and 60 types (budget: 2 ms). A live test found that a type with no possible spot could hog the budget; the engine now always moves on to the next type.
+
+**Starter kit**: `wasteline/scarcity/starter_kits/*.json` (one picked at random; default: 2 rags and an apple), given on first login and on every respawn.
+
+**Admin commands** (permission 2): `/wasteline economy status|reload|wipe`, `/wasteline spawnpoint add|remove|count`.
+
+**Dev tooling**: the dev server has RCON enabled on 127.0.0.1 (random password in the git-ignored `run-server/server.properties`); `tools/dev/Rcon.java` sends console commands for scripted play tests.
+
 ## 2026-11-28 — Phase 3 climate, clothing and items
 
 **Curios 15.0.0+26.1.2 is now a required dependency** (maven.theillusivec4.top; the sources jar matched its published SHA-512). Players get six Curios slots from `data/wasteline/curios/entities/survivor.json`: Curios' own `hands`, `body` (vest), `belt`, `back` (backpack) plus two new WASTELINE slots, `eyes` and `face`. Items qualify through the `curios:<slot>` item tags. Hats, jackets, pants and boots use the vanilla armor slots (`equippable` component, no armor value).

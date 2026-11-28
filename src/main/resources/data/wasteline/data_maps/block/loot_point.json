@@ -1,0 +1,22 @@
+{
+  "values": {
+    "#minecraft:beds": { "usage": ["town"] },
+    "minecraft:crafting_table": { "usage": ["town"] },
+    "minecraft:barrel": { "usage": ["town"] },
+    "minecraft:chest": { "usage": ["town"] },
+    "minecraft:lectern": { "usage": ["town"] },
+    "minecraft:bell": { "usage": ["town"] },
+    "minecraft:cartography_table": { "usage": ["town"] },
+    "minecraft:loom": { "usage": ["town"] },
+    "minecraft:composter": { "usage": ["farm"] },
+    "minecraft:hay_block": { "usage": ["farm"] },
+    "minecraft:brewing_stand": { "usage": ["medic"] },
+    "minecraft:cauldron": { "usage": ["medic"] },
+    "minecraft:smithing_table": { "usage": ["industrial"] },
+    "minecraft:anvil": { "usage": ["industrial"] },
+    "minecraft:blast_furnace": { "usage": ["industrial"] },
+    "minecraft:grindstone": { "usage": ["industrial"] },
+    "minecraft:stonecutter": { "usage": ["industrial"] },
+    "minecraft:fletching_table": { "usage": ["hunting"] }
+  }
+}
