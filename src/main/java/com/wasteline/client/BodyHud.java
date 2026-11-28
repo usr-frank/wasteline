@@ -3,6 +3,8 @@ package com.wasteline.client;
 import com.wasteline.WastelineMod;
 import com.wasteline.body.BodyState;
 import com.wasteline.config.WastelineConfig;
+import com.wasteline.climate.ClimateState;
+import com.wasteline.gear.Wetness;
 import com.wasteline.medical.MedicalState;
 import com.wasteline.registry.WastelineAttachments;
 
@@ -83,7 +85,13 @@ public final class BodyHud {
         badge(g, font, right - BADGE_W, y, "hud.wasteline.energy", energy, arrows(s.energyRate(), 0.05f, 1.5f, 10f));
         badge(g, font, right - BADGE_W, upper, "hud.wasteline.water", water, arrows(s.waterRate(), 0.05f, 1.5f, 10f));
 
-        renderConditions(g, font, p.getData(WastelineAttachments.MEDICAL), left, upper - 16);
+        ClimateState climate = p.getData(WastelineAttachments.CLIMATE);
+        int x = renderConditions(g, font, p.getData(WastelineAttachments.MEDICAL), left, upper - 16);
+        Wetness wet = Wetness.of(climate.skinWetness());
+        if (wet != Wetness.DRY) {
+            condition(g, font, Component.translatable(wet.translationKey()), x, upper - 16, 0xFF6EC1E8);
+        }
+        renderHeat(g, font, climate, right, upper - 16);
 
         // Stamina: shown only while not full, like a breath bar. The dark part is lost to weight.
         float fullMax = WastelineConfig.MAX_STAMINA.get().floatValue();
@@ -99,7 +107,7 @@ public final class BodyHud {
     }
 
     /** DayZ-style condition notes: bleeding count, broken leg, sick (once symptoms show). */
-    private static void renderConditions(GuiGraphicsExtractor g, Font font, MedicalState m, int x, int y) {
+    private static int renderConditions(GuiGraphicsExtractor g, Font font, MedicalState m, int x, int y) {
         int bleeding = m.bleedingWounds();
         if (bleeding > 0) {
             x = condition(g, font, Component.translatable("hud.wasteline.bleeding", bleeding), x, y, 0xFFE0402C);
@@ -110,8 +118,25 @@ public final class BodyHud {
             x = condition(g, font, Component.translatable("hud.wasteline.splinted"), x, y, 0xFFF2D24B);
         }
         if (m.diseases().stream().anyMatch(d -> d.stage() > 0)) {
-            condition(g, font, Component.translatable("hud.wasteline.sick"), x, y, 0xFF9CCB5A);
+            x = condition(g, font, Component.translatable("hud.wasteline.sick"), x, y, 0xFF9CCB5A);
         }
+        return x;
+    }
+
+    /** Body heat badge, right-aligned: how you feel plus trend arrows. */
+    private static void renderHeat(GuiGraphicsExtractor g, Font font, ClimateState c, int right, int y) {
+        float heat = c.heat();
+        String key;
+        int color;
+        if (heat <= -0.7f) { key = "hud.wasteline.freezing"; color = 0xFFB8E0FF; }
+        else if (heat <= -0.3f) { key = "hud.wasteline.cold"; color = 0xFF7FB8F0; }
+        else if (heat >= 0.75f) { key = "hud.wasteline.hot"; color = 0xFFE0402C; }
+        else if (heat >= 0.5f) { key = "hud.wasteline.warm"; color = 0xFFF0962E; }
+        else { key = "hud.wasteline.comfortable"; color = 0xFFE8E8E8; }
+        Component text = Component.translatable(key).append(" " + arrows(c.heatRate(), 0.002f, 0.008f, 0.018f));
+        int w = font.width(text) + 6;
+        g.fill(right - w, y, right, y + BADGE_H, BADGE_BG);
+        g.text(font, text, right - w + 3, y + 2, color, false);
     }
 
     private static int condition(GuiGraphicsExtractor g, Font font, Component text, int x, int y, int color) {

@@ -3,6 +3,7 @@ package com.wasteline.gametest;
 import java.util.UUID;
 
 import com.mojang.authlib.GameProfile;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import com.wasteline.body.BodyEvents;
 import com.wasteline.body.BodyParams;
 import com.wasteline.body.BodyRules;
@@ -14,22 +15,16 @@ import com.wasteline.lifecycle.LogoutBodyLedger;
 import com.wasteline.registry.WastelineAttachments;
 import com.wasteline.registry.WastelineDataMaps.Nutrition;
 
-import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.network.Connection;
-import net.minecraft.network.protocol.PacketFlow;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.food.FoodData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameType;
 
 /**
  * Phase 1 GameTests. Expected values are derived from the live config, so the
@@ -82,34 +77,18 @@ final class BodyGameTests {
 
     /** A real survival-mode player with an already-initialised body (so no coastal teleport). */
     private static ServerPlayer survivor(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        CommonListenerCookie cookie = CommonListenerCookie.createInitial(
-                new GameProfile(UUID.randomUUID(), "test-survivor"), false);
-        // Joins as creative so the first-login coastal teleport ignores it, then becomes a survivor.
-        // (Touching attachments before the player has a connection would try to sync and fail.)
-        GameType[] mode = {GameType.CREATIVE};
-        ServerPlayer player = new ServerPlayer(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation()) {
-            @Override
-            public GameType gameMode() {
-                return mode[0];
-            }
-        };
-        Connection connection = new Connection(PacketFlow.SERVERBOUND);
-        new EmbeddedChannel(connection);
-        level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
+        // A NeoForge FakePlayer: a real ServerPlayer that is not in the player list (no login events,
+        // no network), so other mods like Curios never try to sync to it. It starts invulnerable.
+        FakePlayer player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "test-survivor"));
+        player.setInvulnerable(false);
         player.connection.markClientLoaded();
-        mode[0] = GameType.SURVIVAL;
-        player.setGameMode(GameType.SURVIVAL); // also clears creative abilities (invulnerability)
         BodyRules.initFresh(player.getData(WastelineAttachments.BODY), params());
         return player;
     }
 
-    /** Removes a test player without leaving a logout body behind. */
+    /** Discards a test player (it was never in the player list, so no logout body is left). */
     private static void remove(ServerPlayer player) {
-        if (player.isAlive()) {
-            player.setHealth(0f);
-        }
-        player.level().getServer().getPlayerList().remove(player);
+        player.discard();
     }
 
     // --------------------------------------------------------------- tests

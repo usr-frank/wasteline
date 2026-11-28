@@ -19,6 +19,11 @@ sourceSets.main.resources {
 
 repositories {
     // Dependency repositories are added in the phase that first needs them (see gradle.properties).
+    maven {
+        name = 'Curios'
+        url = 'https://maven.theillusivec4.top/'
+        content { includeGroup 'top.theillusivec4.curios' }
+    }
 }
 
 base {
@@ -84,6 +89,9 @@ configurations {
 }
 
 dependencies {
+    // Curios: extra equipment slots for clothing (gloves, vest, belt, backpack, eyes, face). Required at runtime.
+    compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
+    runtimeOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {

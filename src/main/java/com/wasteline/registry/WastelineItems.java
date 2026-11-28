@@ -3,6 +3,8 @@ package com.wasteline.registry;
 import java.util.function.UnaryOperator;
 
 import com.wasteline.WastelineMod;
+import com.mojang.serialization.Codec;
+import com.wasteline.food.FoodState;
 import com.wasteline.medical.BloodType;
 
 import net.minecraft.core.Holder;
@@ -12,7 +14,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.component.Consumable;
@@ -39,6 +43,51 @@ public final class WastelineItems {
                     .persistent(BloodType.CODEC)
                     .networkSynchronized(ByteBufCodecs.fromCodec(BloodType.CODEC)));
 
+    /** Item condition, 0-100 (absent = 100). Five states: Pristine, Worn, Damaged, Badly damaged, Ruined. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CONDITION =
+            COMPONENTS.registerComponentType("condition", b -> b
+                    .persistent(Codec.intRange(0, 100))
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
+    /** Clothing wetness, 0 (dry) to 1 (drenched). Absent = dry. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Float>> WETNESS =
+            COMPONENTS.registerComponentType("wetness", b -> b
+                    .persistent(Codec.floatRange(0f, 1f))
+                    .networkSynchronized(ByteBufCodecs.FLOAT));
+    /** Freshness of perishable food. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<FoodState>> FOOD_STATE =
+            COMPONENTS.registerComponentType("food_state", b -> b
+                    .persistent(FoodState.CODEC)
+                    .networkSynchronized(ByteBufCodecs.fromCodec(FoodState.CODEC)));
+    /** Marks a water bottle as boiled or purified. Bottles without it are unsafe. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> WATER_SAFE =
+            COMPONENTS.registerComponentType("water_safe", b -> b
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    // ----------------------------------------------------------- clothing (vanilla armor slots)
+    public static final DeferredItem<Item> WOOL_BEANIE = clothing("wool_beanie", EquipmentSlot.HEAD);
+    public static final DeferredItem<Item> FIELD_JACKET = clothing("field_jacket", EquipmentSlot.CHEST);
+    public static final DeferredItem<Item> RAINCOAT = clothing("raincoat", EquipmentSlot.CHEST);
+    public static final DeferredItem<Item> HOODIE = clothing("hoodie", EquipmentSlot.CHEST);
+    public static final DeferredItem<Item> CARGO_PANTS = clothing("cargo_pants", EquipmentSlot.LEGS);
+    public static final DeferredItem<Item> JEANS = clothing("jeans", EquipmentSlot.LEGS);
+    public static final DeferredItem<Item> HIKING_BOOTS = clothing("hiking_boots", EquipmentSlot.FEET);
+    public static final DeferredItem<Item> SNEAKERS = clothing("sneakers", EquipmentSlot.FEET);
+    // ----------------------------------------------------------- clothing (Curios slots, see data/curios/tags/item)
+    public static final DeferredItem<Item> WOOL_GLOVES = ITEMS.registerSimpleItem("wool_gloves", p -> p.stacksTo(1));
+    public static final DeferredItem<Item> TACTICAL_VEST = ITEMS.registerSimpleItem("tactical_vest", p -> p.stacksTo(1));
+    public static final DeferredItem<Item> LEATHER_BELT = ITEMS.registerSimpleItem("leather_belt", p -> p.stacksTo(1));
+    public static final DeferredItem<Item> SMALL_BACKPACK = ITEMS.registerSimpleItem("small_backpack", p -> p.stacksTo(1));
+    public static final DeferredItem<Item> HUNTING_BACKPACK = ITEMS.registerSimpleItem("hunting_backpack", p -> p.stacksTo(1));
+    public static final DeferredItem<Item> SUNGLASSES = ITEMS.registerSimpleItem("sunglasses", p -> p.stacksTo(1));
+    public static final DeferredItem<Item> BANDANA = ITEMS.registerSimpleItem("bandana", p -> p.stacksTo(1));
+    // ----------------------------------------------------------- repair kits (item to repair goes in the off hand)
+    public static final DeferredItem<Item> SEWING_KIT = kit("sewing_kit", 8);
+    public static final DeferredItem<Item> DUCT_TAPE = kit("duct_tape", 6);
+    public static final DeferredItem<Item> WHETSTONE = kit("whetstone", 16);
+    // ----------------------------------------------------------- water
+    public static final DeferredItem<Item> CHLORINE_TABLETS = medical("chlorine_tablets", 8, 1f, ItemUseAnimation.NONE, SoundEvents.GENERIC_DRINK);
+
     // ----------------------------------------------------------- medical
     public static final DeferredItem<Item> RAG = medical("rag", 16, 3f, ItemUseAnimation.NONE, SoundEvents.ARMOR_EQUIP_LEATHER);
     public static final DeferredItem<Item> BANDAGE = medical("bandage", 8, 2f, ItemUseAnimation.NONE, SoundEvents.ARMOR_EQUIP_LEATHER);
@@ -62,6 +111,19 @@ public final class WastelineItems {
             .build());
 
     private WastelineItems() {
+    }
+
+    /** Clothing worn in a vanilla armor slot. Gives no armor; warmth comes from the wasteline:clothing data map. */
+    private static DeferredItem<Item> clothing(String name, EquipmentSlot slot) {
+        return ITEMS.registerSimpleItem(name, p -> p.stacksTo(1).component(DataComponents.EQUIPPABLE,
+                Equippable.builder(slot).setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER).build()));
+    }
+
+    /** A repair kit: hold use for a few seconds with the item to repair in the off hand. Wears out. */
+    private static DeferredItem<Item> kit(String name, int uses) {
+        return ITEMS.registerSimpleItem(name, p -> p.stacksTo(1).durability(uses).component(DataComponents.CONSUMABLE,
+                Consumable.builder().consumeSeconds(3f).animation(ItemUseAnimation.NONE)
+                        .sound(SoundEvents.ARMOR_EQUIP_LEATHER).hasConsumeParticles(false).build()));
     }
 
     private static DeferredItem<Item> medical(String name, int stack, float seconds, ItemUseAnimation anim,

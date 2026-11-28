@@ -10,7 +10,7 @@ public record MedicalParams(
         float infectionChanceOpen, float infectionChanceRag, float infectionChanceBandage,
         float fractureMinFall, float fractureChancePerBlock, int splintedHealTicks,
         float fractureSpeedPenalty, float splintedSpeedPenalty,
-        float diseaseCatchMultiplier, float vitaminCatchMultiplier, float wetColdChancePerMinute,
+        float diseaseCatchMultiplier, float vitaminCatchMultiplier,
         float bloodBagAmount, float hemolyticBloodLoss, float hemolyticShock,
         List<? extends String> bloodTypeWeights) {
 
@@ -25,7 +25,6 @@ public record MedicalParams(
                 WastelineConfig.SPLINTED_FRACTURE_HEAL_SECONDS.get() * 20,
                 f(WastelineConfig.FRACTURE_SPEED_PENALTY.get()), f(WastelineConfig.SPLINTED_SPEED_PENALTY.get()),
                 f(WastelineConfig.DISEASE_CATCH_MULTIPLIER.get()), f(WastelineConfig.VITAMIN_CATCH_MULTIPLIER.get()),
-                f(WastelineConfig.WET_COLD_CHANCE_PER_MINUTE.get()),
                 f(WastelineConfig.BLOOD_BAG_AMOUNT.get()), f(WastelineConfig.HEMOLYTIC_BLOOD_LOSS.get()),
                 f(WastelineConfig.HEMOLYTIC_SHOCK.get()),
                 WastelineConfig.BLOOD_TYPE_WEIGHTS.get());

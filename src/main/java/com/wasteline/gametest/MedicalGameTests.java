@@ -71,7 +71,7 @@ final class MedicalGameTests {
         MedicalParams p = mp();
         return new MedicalParams(1f, 1f, p.maxWounds(), p.bleedRate(), p.bandagedHealTicks(),
                 1f, 1f, 1f, p.fractureMinFall(), 1f, p.splintedHealTicks(),
-                p.fractureSpeedPenalty(), p.splintedSpeedPenalty(), 1f, p.vitaminCatchMultiplier(), 1f,
+                p.fractureSpeedPenalty(), p.splintedSpeedPenalty(), 1f, p.vitaminCatchMultiplier(),
                 p.bloodBagAmount(), p.hemolyticBloodLoss(), p.hemolyticShock(), p.bloodTypeWeights());
     }
 
@@ -95,9 +95,9 @@ final class MedicalGameTests {
         return d;
     }
 
-    private static void ticks(GameTestHelper h, MedicalState m, MedicalParams p, int count, boolean wet) {
+    private static void ticks(GameTestHelper h, MedicalState m, MedicalParams p, int count, double coldChance) {
         for (int i = 0; i < count; i++) {
-            MedicalRules.tick(m, p, id -> MedicalEvents.disease(h.getLevel().getServer(), id), RANDOM, i % 20 == 0, wet);
+            MedicalRules.tick(m, p, id -> MedicalEvents.disease(h.getLevel().getServer(), id), RANDOM, i % 20 == 0, coldChance);
         }
     }
 
@@ -113,7 +113,7 @@ final class MedicalGameTests {
         MedicalState m = new MedicalState();
         m.catchDisease(id);
         m.setMedication(d.curedBy().get(0), (d.recoverySeconds() + 5) * 20);
-        ticks(h, m, mp(), d.recoverySeconds() * 20 + 2, false);
+        ticks(h, m, mp(), d.recoverySeconds() * 20 + 2, 0.0);
         h.assertFalse(m.has(id), id + " must be cured by " + d.curedBy().get(0) + " within " + d.recoverySeconds() + " s");
         h.succeed();
     }
@@ -132,13 +132,13 @@ final class MedicalGameTests {
             MedicalState m = new MedicalState();
             h.assertTrue(MedicalRules.expose(m, certain(), id, 1.0, RANDOM) && m.has(id), "exposure catches " + id);
         }
-        // Wet weather gives colds; open wounds get infected.
+        // Being cold (climate rules) gives colds; open wounds get infected.
         MedicalState wet = new MedicalState();
-        ticks(h, wet, certain(), 21, true);
-        h.assertTrue(wet.has(MedicalRules.COLD), "being wet must be able to give a cold");
+        ticks(h, wet, certain(), 21, 1.0);
+        h.assertTrue(wet.has(MedicalRules.COLD), "being cold must be able to give a cold");
         MedicalState hurt = new MedicalState();
         hurt.addWound();
-        ticks(h, hurt, certain(), 21, false);
+        ticks(h, hurt, certain(), 21, 0.0);
         h.assertTrue(hurt.has(MedicalRules.WOUND_INFECTION), "an open wound must be able to get infected");
         h.succeed();
     }
@@ -148,11 +148,11 @@ final class MedicalGameTests {
         m.catchDisease(MedicalRules.COLD);
         Disease cold = def(h, MedicalRules.COLD);
         int coldTicks = cold.stages().stream().mapToInt(s -> s.durationSeconds() * 20).sum();
-        ticks(h, m, mp(), coldTicks + 1, false);
+        ticks(h, m, mp(), coldTicks + 1, 0.0);
         h.assertTrue(m.has(WastelineMod.id("flu")) && !m.has(MedicalRules.COLD), "an untreated cold becomes flu");
         Disease flu = def(h, WastelineMod.id("flu"));
         int fluTicks = flu.stages().stream().mapToInt(s -> s.durationSeconds() * 20).sum();
-        ticks(h, m, mp(), fluTicks + 1, false);
+        ticks(h, m, mp(), fluTicks + 1, 0.0);
         h.assertTrue(m.has(WastelineMod.id("pneumonia")), "untreated flu becomes pneumonia");
         h.succeed();
     }
@@ -163,7 +163,7 @@ final class MedicalGameTests {
         MedicalState m = new MedicalState();
         m.catchDisease(id);
         int total = d.stages().stream().mapToInt(s -> s.durationSeconds() * 20).sum();
-        ticks(h, m, mp(), total + 1, false);
+        ticks(h, m, mp(), total + 1, 0.0);
         h.assertFalse(m.has(id), "food poisoning wears off on its own");
         h.succeed();
     }
@@ -187,7 +187,7 @@ final class MedicalGameTests {
         BodyState b = body();
         h.assertTrue(apply(WastelineItems.BANDAGE.get(), m, b, false, null) == MedicalRules.UseResult.APPLIED, "bandage applies");
         h.assertTrue(m.bleedingWounds() == 0, "a bandaged wound stops bleeding");
-        ticks(h, m, mp(), mp().bandagedHealTicks() + 1, false);
+        ticks(h, m, mp(), mp().bandagedHealTicks() + 1, 0.0);
         h.assertTrue(m.wounds().isEmpty(), "a bandaged wound closes with time");
         h.assertTrue(apply(WastelineItems.BANDAGE.get(), m, b, false, null) == MedicalRules.UseResult.NOTHING_TO_TREAT,
                 "no wound, nothing to bandage");
@@ -208,7 +208,7 @@ final class MedicalGameTests {
         m.addWound();
         apply(WastelineItems.DISINFECTANT_SPRAY.get(), m, body(), false, null);
         h.assertTrue(m.wounds().get(0).disinfected(), "disinfectant cleans the wound");
-        ticks(h, m, certain(), 20 * 30, false);
+        ticks(h, m, certain(), 20 * 30, 0.0);
         h.assertFalse(m.has(MedicalRules.WOUND_INFECTION), "a disinfected wound never gets infected");
         h.succeed();
     }
@@ -217,11 +217,11 @@ final class MedicalGameTests {
         MedicalState m = new MedicalState();
         h.assertFalse(MedicalRules.rollFracture(m, certain(), mp().fractureMinFall() - 1f, RANDOM), "short falls never break legs");
         h.assertTrue(MedicalRules.rollFracture(m, certain(), mp().fractureMinFall() + 2f, RANDOM), "long falls break legs");
-        ticks(h, m, mp(), 200, false);
+        ticks(h, m, mp(), 200, 0.0);
         h.assertTrue(m.fracture() == MedicalState.Fracture.BROKEN, "an unsplinted fracture does not heal");
         apply(WastelineItems.SPLINT.get(), m, body(), false, null);
         h.assertTrue(m.fracture() == MedicalState.Fracture.SPLINTED, "splint applies");
-        ticks(h, m, mp(), mp().splintedHealTicks() + 1, false);
+        ticks(h, m, mp(), mp().splintedHealTicks() + 1, 0.0);
         h.assertTrue(m.fracture() == MedicalState.Fracture.NONE, "a splinted fracture heals");
         h.succeed();
     }

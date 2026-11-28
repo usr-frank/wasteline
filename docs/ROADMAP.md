@@ -241,9 +241,9 @@ Goal: staying warm and dry decides survival.
 - Body heat from biome, altitude, time, weather, shelter and fires; long cold leads to the cold disease.
 - Food states and decay; water safety, chlorine tablets and boiling.
 
-* [ ] GameTest: a Soaked jacket gives 10% of its insulation
-* [ ] A naked player in night rain catches a cold
-* [ ] Raw meat rots on schedule; dried meat lasts longer
+* [x] GameTest: a Soaked jacket gives 10% of its insulation
+* [x] A naked player in night rain catches a cold
+* [x] Raw meat rots on schedule; dried meat lasts longer
 
 ### Phase 4 — Scarcity Engine (XL)
 

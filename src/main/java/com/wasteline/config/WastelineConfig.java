@@ -228,10 +228,6 @@ public final class WastelineConfig {
     public static final ModConfigSpec.DoubleValue VITAMIN_CATCH_MULTIPLIER = BUILDER
             .comment("While multivitamins are active, catch chances are multiplied by this.")
             .defineInRange("vitaminCatchMultiplier", 0.4, 0.0, 1.0);
-    public static final ModConfigSpec.DoubleValue WET_COLD_CHANCE_PER_MINUTE = BUILDER
-            .comment("Per-minute chance of catching a cold while in rain or water.",
-                    "Temporary trigger until Phase 3 body temperature replaces it.")
-            .defineInRange("wetColdChancePerMinute", 0.03, 0.0, 1.0);
 
     public static final ModConfigSpec.DoubleValue BLOOD_BAG_AMOUNT = BUILDER
             .comment("Blood drawn into a blood bag, and given by a transfusion.")
@@ -247,6 +243,111 @@ public final class WastelineConfig {
             .defineListAllowEmpty("bloodTypeWeights",
                     List.of("O+:37", "A+:36", "B+:9", "AB+:3", "O-:7", "A-:6", "B-:2", "AB-:1"),
                     () -> "O+:1", o -> o instanceof String s && s.contains(":"));
+
+    static { BUILDER.pop(); }
+
+    // ------------------------------------------------------------ climate
+    static { BUILDER.comment("Body heat, wetness and clothing. Temperatures are in degrees Celsius.").push("climate"); }
+
+    public static final ModConfigSpec.DoubleValue TEMP_PER_BIOME_UNIT = BUILDER
+            .comment("Air temperature = biome temperature x this + tempOffset (plains 0.8 -> 15 C, snowy 0 -> -5 C).")
+            .defineInRange("tempPerBiomeUnit", 25.0, 0.0, 100.0);
+    public static final ModConfigSpec.DoubleValue TEMP_OFFSET = BUILDER
+            .defineInRange("tempOffset", -5.0, -100.0, 100.0);
+    public static final ModConfigSpec.DoubleValue ALTITUDE_DROP_PER_BLOCK = BUILDER
+            .comment("Degrees lost per block above sea level.")
+            .defineInRange("altitudeDropPerBlock", 0.06, 0.0, 10.0);
+    public static final ModConfigSpec.DoubleValue NIGHT_DROP = BUILDER
+            .comment("Degrees lost at night.")
+            .defineInRange("nightDrop", 8.0, 0.0, 100.0);
+    public static final ModConfigSpec.DoubleValue RAIN_DROP = BUILDER
+            .comment("Degrees lost when rain or snow falls on you.")
+            .defineInRange("rainDrop", 5.0, 0.0, 100.0);
+    public static final ModConfigSpec.DoubleValue SHELTER_BONUS = BUILDER
+            .comment("Degrees gained under a roof.")
+            .defineInRange("shelterBonus", 3.0, 0.0, 100.0);
+    public static final ModConfigSpec.DoubleValue FIRE_HEAT = BUILDER
+            .comment("Degrees gained right next to a fire (less further away, none beyond fireRadius).")
+            .defineInRange("fireHeat", 20.0, 0.0, 100.0);
+    public static final ModConfigSpec.IntValue FIRE_RADIUS = BUILDER
+            .comment("How far (blocks) a fire, campfire, lava or lit furnace warms you.")
+            .defineInRange("fireRadius", 4, 0, 8);
+    public static final ModConfigSpec.DoubleValue WATER_DROP = BUILDER
+            .comment("Degrees lost while swimming.")
+            .defineInRange("waterDrop", 10.0, 0.0, 100.0);
+    public static final ModConfigSpec.DoubleValue INSULATION_DEGREES = BUILDER
+            .comment("Degrees gained from full insulation (1.0). Each piece adds its own insulation.")
+            .defineInRange("insulationDegrees", 25.0, 0.0, 100.0);
+    public static final ModConfigSpec.DoubleValue WET_SKIN_PENALTY = BUILDER
+            .comment("Degrees lost with completely wet skin.")
+            .defineInRange("wetSkinPenalty", 10.0, 0.0, 100.0);
+    public static final ModConfigSpec.DoubleValue COMFORT_TEMP = BUILDER
+            .comment("Felt temperature that is perfectly comfortable.")
+            .defineInRange("comfortTemp", 18.0, -50.0, 50.0);
+    public static final ModConfigSpec.DoubleValue COMFORT_RANGE = BUILDER
+            .comment("Degrees away from comfortTemp that count as fully hot or fully cold.")
+            .defineInRange("comfortRange", 15.0, 1.0, 100.0);
+    public static final ModConfigSpec.DoubleValue HEAT_CHANGE_RATE = BUILDER
+            .comment("How fast body heat moves toward the felt temperature, per second (heat runs -1 to 1).")
+            .defineInRange("heatChangeRate", 0.02, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue COLD_THRESHOLD = BUILDER
+            .comment("Body heat at or below this counts as cold (-1 = freezing).")
+            .defineInRange("coldThreshold", -0.3, -1.0, 0.0);
+    public static final ModConfigSpec.DoubleValue FREEZING_THRESHOLD = BUILDER
+            .defineInRange("freezingThreshold", -0.7, -1.0, 0.0);
+    public static final ModConfigSpec.DoubleValue HOT_THRESHOLD = BUILDER
+            .defineInRange("hotThreshold", 0.5, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue COLD_CATCH_CHANCE_PER_MINUTE = BUILDER
+            .comment("Per-minute chance of catching a cold while cold (doubled while freezing).")
+            .defineInRange("coldCatchChancePerMinute", 0.08, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue FREEZING_DAMAGE = BUILDER
+            .comment("Health lost per second while freezing.")
+            .defineInRange("freezingDamage", 0.03, 0.0, 20.0);
+    public static final ModConfigSpec.DoubleValue COLD_ENERGY_DRAIN = BUILDER
+            .comment("Extra energy used per second while cold (shivering).")
+            .defineInRange("coldEnergyDrain", 0.4, 0.0, 100.0);
+    public static final ModConfigSpec.DoubleValue HOT_WATER_DRAIN = BUILDER
+            .comment("Extra water used per second while hot (sweating).")
+            .defineInRange("hotWaterDrain", 0.8, 0.0, 100.0);
+    public static final ModConfigSpec.DoubleValue RAIN_WET_RATE = BUILDER
+            .comment("Wetness gained per second in rain, before waterproofing (wetness runs 0 to 1).")
+            .defineInRange("rainWetRate", 0.01, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue SWIM_WET_RATE = BUILDER
+            .comment("Wetness gained per second in water.")
+            .defineInRange("swimWetRate", 0.2, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue DRY_RATE = BUILDER
+            .comment("Wetness lost per second while not getting wet.")
+            .defineInRange("dryRate", 0.003, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue FIRE_DRY_RATE = BUILDER
+            .comment("Extra wetness lost per second right next to a fire.")
+            .defineInRange("fireDryRate", 0.02, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue CLOTHING_WEAR_PER_DAMAGE = BUILDER
+            .comment("Condition points worn clothing loses per point of damage you take.")
+            .defineInRange("clothingWearPerDamage", 2.0, 0.0, 100.0);
+
+    static { BUILDER.pop(); }
+
+    // ------------------------------------------------------------ food and water
+    static { BUILDER.comment("Food decay and water safety.").push("food"); }
+
+    public static final ModConfigSpec.DoubleValue DRIED_SHELF_MULTIPLIER = BUILDER
+            .comment("Dried (smoked) food keeps this many times longer than its listed shelf life.")
+            .defineInRange("driedShelfMultiplier", 4.0, 1.0, 100.0);
+    public static final ModConfigSpec.DoubleValue INVENTORY_DECAY_MULTIPLIER = BUILDER
+            .comment("Food carried in your inventory ages this many times faster than food in storage.")
+            .defineInRange("inventoryDecayMultiplier", 1.5, 1.0, 10.0);
+    public static final ModConfigSpec.DoubleValue ROTTEN_NUTRITION = BUILDER
+            .comment("Rotten food gives this share of its normal energy and water.")
+            .defineInRange("rottenNutrition", 0.25, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue ROTTEN_POISON_CHANCE = BUILDER
+            .comment("Chance that eating rotten food gives food poisoning.")
+            .defineInRange("rottenPoisonChance", 0.8, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue SOURCE_DRINK_WATER = BUILDER
+            .comment("Water gained per sip straight from a river or pond (sneak and use an empty hand on water).")
+            .defineInRange("sourceDrinkWater", 250.0, 0.0, 10000.0);
+    public static final ModConfigSpec.DoubleValue SOURCE_CHOLERA_CHANCE = BUILDER
+            .comment("Chance of cholera per sip straight from a river or pond.")
+            .defineInRange("sourceCholeraChance", 0.1, 0.0, 1.0);
 
     static { BUILDER.pop(); }
 

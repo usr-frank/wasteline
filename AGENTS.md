@@ -4,9 +4,9 @@ Read this file, `docs/DECISIONS.md` and the current phase in `docs/ROADMAP.md` b
 
 ## Current phase
 
-**Phase 2 — Medical and disease: complete (2026-11-28).** Next: Phase 3 — Climate, clothing and items.
+**Phase 3 — Climate, clothing and items: complete (2026-11-28).** Next: Phase 4 — Scarcity Engine.
 
-Phase 0 (setup) and Phase 1 (body stats, HUD) complete 2026-11-27.
+Phase 0 (setup) and Phase 1 (body stats, HUD) complete 2026-11-27. Phase 2 (medical) complete 2026-11-28.
 
 Note: in 26.1 the server config is written to `<game dir>/config/wasteline-server.toml` (not `world/serverconfig/`).
 
@@ -20,7 +20,7 @@ Note: in 26.1 the server config is written to `<game dir>/config/wasteline-serve
 | ModDevGradle | 2.0.148 |
 | Gradle (wrapper) | 9.2.1 |
 | GeckoLib (from Phase 5) | 5.5.3 — `com.geckolib:geckolib-neoforge-26.1.2` |
-| Curios (Phase 3) | 15.0.0+26.1.2 |
+| Curios (required since Phase 3) | 15.0.0+26.1.2 |
 | Simple Voice Chat API (Phase 10) | 2.6.27 |
 | TaCZ Renovated (Phase 6, optional) | 1.1.8 R3-hotfix4, CurseForge only |
 
@@ -65,6 +65,10 @@ src/main/java/com/wasteline/
                         (metabolism, shock, death), FoodRules, StaminaRules, BodyEvents (wiring)
   lifecycle/            CoastalSpawn, LifecycleEvents (drops, bed spawn, respawn),
                         LogoutBodies + LogoutBodyLedger (logout body)
+  climate/              ClimateState (attachment), ClimateRules (pure), ClimateEvents
+  gear/                 ItemCondition, Wetness, Wardrobe (worn clothing incl. Curios), Backpacks, GearEvents (repair)
+  food/                 FoodState (component), FoodDecay (pure), FoodEvents (decay scan, smoker, chlorine, drinking)
+  network/              WastelinePayloads (client-to-server requests carry no data)
   medical/              MedicalState (attachment), Disease (datapack registry), MedicalRules (pure),
                         MedicalEvents (wiring), BloodType, MedicalParams
   gametest/             GameTests, registered in code
@@ -73,6 +77,9 @@ src/main/java/com/wasteline/
    vehicle/ network/ compat/)
 src/main/resources/data/
   wasteline/data_maps/item/   nutrition, item_weight, medical_use, disease_exposure (server owners can override)
+  wasteline/data_maps/item/   also clothing, perishable, repair_kit
+  wasteline/curios/          extra slots (eyes, face) and the player slot list; curios/tags/item/ = which items fit
+  wasteline/recipe/          boiling water
   wasteline/wasteline/disease/ disease definitions (datapack registry wasteline:disease)
   wasteline/damage_type/      blood_loss, killed_while_away, sickness
   wasteline/tags/damage_type/ causes_wounds (hits that can open a wound)
@@ -85,5 +92,5 @@ src/main/resources/data/
 
 1. Write a `static void name(GameTestHelper helper)` in a test class under `gametest/` and register it with `WastelineGameTests.test("name", Class::name)` (see `BodyGameTests.registerAll()`). The test instance (shared empty structure and environment) is created in code.
 2. Prefer pure rule methods (`BodyRules.metabolize`, `StaminaRules.applyTick`, `FoodRules.consume`) with `BodyEvents.params()`; derive expected values from params, not literals.
-3. When a real player is needed, use `BodyGameTests.survivor(helper)` and always `remove(player)` in `finally` (it avoids leaving a logout body).
+3. When a real player is needed, use `BodyGameTests.survivor(helper)` (a NeoForge FakePlayer, damageable, never in the player list) and always `remove(player)` in `finally` (it avoids leaving a logout body).
 4. Call `helper.succeed()` on success; use `helper.assertTrue/assertFalse` otherwise.

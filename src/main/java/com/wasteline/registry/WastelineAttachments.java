@@ -4,6 +4,7 @@ import java.util.function.Supplier;
 
 import com.wasteline.WastelineMod;
 import com.wasteline.body.BodyState;
+import com.wasteline.climate.ClimateState;
 import com.wasteline.lifecycle.LogoutBodies;
 import com.wasteline.medical.MedicalState;
 
@@ -37,6 +38,13 @@ public final class WastelineAttachments {
             () -> AttachmentType.builder(MedicalState::new)
                     .serialize(MedicalState.CODEC)
                     .sync((holder, to) -> holder == to, MedicalState.STREAM_CODEC)
+                    .build());
+
+    /** Body heat and skin wetness. Saved, owner-synced, NOT copied on death. */
+    public static final Supplier<AttachmentType<ClimateState>> CLIMATE = ATTACHMENT_TYPES.register("climate",
+            () -> AttachmentType.builder(ClimateState::new)
+                    .serialize(ClimateState.CODEC)
+                    .sync((holder, to) -> holder == to, ClimateState.STREAM_CODEC)
                     .build());
 
     private WastelineAttachments() {

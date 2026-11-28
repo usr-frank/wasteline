@@ -3,6 +3,30 @@
 Newest first. Each entry: date, decision, reason. Later sessions must not undo these without a new entry.
 
 
+## 2026-11-28 — Phase 3 climate, clothing and items
+
+**Curios 15.0.0+26.1.2 is now a required dependency** (maven.theillusivec4.top; the sources jar matched its published SHA-512). Players get six Curios slots from `data/wasteline/curios/entities/survivor.json`: Curios' own `hands`, `body` (vest), `belt`, `back` (backpack) plus two new WASTELINE slots, `eyes` and `face`. Items qualify through the `curios:<slot>` item tags. Hats, jackets, pants and boots use the vanilla armor slots (`equippable` component, no armor value).
+
+**Clothing stats are a data map** (`wasteline:clothing`): `insulation` (share of "fully dressed" warmth), `waterproof` (share of rain kept out) and `cargo` (backpack slots). Vanilla leather armor is warm-ish; metal armor barely. First values are guesses to tune in playtests.
+
+**Item condition**: 0-100, five states — Pristine (70+), Worn (50+), Damaged (30+), Badly damaged (1+), Ruined (0). Items with vanilla durability use durability; other items use the `wasteline:condition` component. Insulation multipliers by state: 100/90/80/50/0%. Taking damage wears one random worn clothing piece (`clothingWearPerDamage`).
+
+**Wetness**: per clothing piece (`wasteline:wetness` component, removed when dry so dry items stack) plus skin wetness. Levels Dry/Damp/Wet/Soaked/Drenched with insulation multipliers 100/90/50/10/−15%. Rain wets each piece by `rainWetRate × (1 − its waterproof)`, swimming soaks everything, and things dry slowly, much faster by a fire. Skin gets rain only past the best waterproofing on the head or torso.
+
+**Body heat** (`wasteline:climate` attachment, −1 freezing … 0 comfortable … 1 hot): air temperature from biome temperature (×25 − 5 °C), altitude, night, rain, shelter (no sky), water and the nearest heat source within 4 blocks (fire, lava, magma, lit campfire/furnace/smoker); felt temperature adds clothing insulation (×25 °C) and subtracts wet skin. Heat drifts toward that at 0.02/s. Cold burns extra energy and gives a chance of catching a cold (8%/min, double when freezing); freezing also hurts slowly (vanilla freeze damage); hot burns extra water. This replaces Phase 2's temporary "wet → cold" trigger (`wetColdChancePerMinute` was removed; config version stays 1 since no key changed meaning).
+
+**Repair kits** are a data map (`wasteline:repair_kit`): sewing kit (clothing, +30, up to Worn 70), duct tape (anything, +20, up to 70), whetstone (blades, +25, up to 100). Hold use with the kit while the item is in the other hand; the kit loses one use.
+
+**Backpacks** keep items in the vanilla `container` component and open (key **B**) only while worn in the Curios `back` slot, through a client-to-server request that carries no data. The menu closes if the bag is taken off, and the open bag can never be moved into itself. Carry weight now includes worn Curios items and everything inside backpacks.
+
+**Food decay**: `wasteline:perishable` data map (kind raw/cooked/rotten, shelf life). Food gets a freshness stamp (`wasteline:food_state`, rounded to the minute so stacks still merge) the first time it's seen in an inventory; carried food ages 1.5× faster (inventory scans every 5 s add the extra age); past its shelf life it turns rotten (25% nutrition, 80% food poisoning chance). Food taken out of a **smoker** becomes *dried* and keeps 4× longer. *Burned* exists as a state but nothing produces it yet (vanilla has no over-cooking).
+
+**Water safety**: water bottles are untreated unless they carry `wasteline:water_safe`. Boil them in a furnace, smoker or on a campfire (recipes use NeoForge's `components` ingredient to match only water bottles), or use chlorine tablets with the bottle in the other hand. Only untreated water rolls cholera. Sneak + use an empty hand on water to drink straight from it (250 water, 10% cholera per sip). Wells are left for the world phases.
+
+**HUD**: a body-heat badge (Freezing/Cold/Comfortable/Warm/Hot + trend arrows) and a skin-wetness note. Tooltips show condition, warmth, waterproofing, cargo, wetness, food state and freshness, and water safety.
+
+**GameTest player**: tests now use NeoForge's `FakePlayer` (with invulnerability switched off) instead of a player with an embedded connection, because Curios syncs slot data at login and the fake connection has no negotiated channels. FakePlayers are never in the player list, so no login events, coastal teleport or logout body.
+
 ## 2026-11-28 — Phase 2 medical and disease
 
 **Agent PR #1 reworked before merge.** The sub-agent's first version passed CI but did not meet Phase 2: disease JSON was never loaded (a SavedData with a null codec stood in for a registry), every wound counted as "infected" after one tick, bandaged wounds never healed, wounds came only from falls, there were no fractures, no medical items and no blood types, three attachments were synced every tick, and the tests only added and removed list entries. It was rebuilt on the same branch as described below. Lesson for agents: tests must go through the real data path (load the JSON, use the item's data map), not construct the objects they check.

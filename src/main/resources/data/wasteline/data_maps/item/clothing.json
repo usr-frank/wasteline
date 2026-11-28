@@ -1,0 +1,27 @@
+{
+  "values": {
+    "#minecraft:head_armor": { "insulation": 0.03 },
+    "#minecraft:chest_armor": { "insulation": 0.03 },
+    "#minecraft:leg_armor": { "insulation": 0.03 },
+    "#minecraft:foot_armor": { "insulation": 0.03 },
+    "minecraft:leather_helmet": { "insulation": 0.08, "waterproof": 0.3 },
+    "minecraft:leather_chestplate": { "insulation": 0.2, "waterproof": 0.4 },
+    "minecraft:leather_leggings": { "insulation": 0.12, "waterproof": 0.3 },
+    "minecraft:leather_boots": { "insulation": 0.06, "waterproof": 0.4 },
+    "wasteline:wool_beanie": { "insulation": 0.12 },
+    "wasteline:field_jacket": { "insulation": 0.35, "waterproof": 0.3 },
+    "wasteline:raincoat": { "insulation": 0.1, "waterproof": 0.9 },
+    "wasteline:hoodie": { "insulation": 0.22 },
+    "wasteline:cargo_pants": { "insulation": 0.18, "waterproof": 0.1 },
+    "wasteline:jeans": { "insulation": 0.15 },
+    "wasteline:hiking_boots": { "insulation": 0.1, "waterproof": 0.5 },
+    "wasteline:sneakers": { "insulation": 0.05 },
+    "wasteline:wool_gloves": { "insulation": 0.08 },
+    "wasteline:tactical_vest": { "insulation": 0.05 },
+    "wasteline:leather_belt": {},
+    "wasteline:small_backpack": { "insulation": 0.02, "cargo": 18 },
+    "wasteline:hunting_backpack": { "insulation": 0.05, "waterproof": 0.3, "cargo": 36 },
+    "wasteline:sunglasses": {},
+    "wasteline:bandana": { "insulation": 0.03 }
+  }
+}

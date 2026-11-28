@@ -1,11 +1,20 @@
 package com.wasteline.client;
 
+import java.util.List;
+
 import com.wasteline.WastelineMod;
+import com.wasteline.config.WastelineConfig;
+import com.wasteline.food.FoodDecay;
+import com.wasteline.food.FoodEvents;
+import com.wasteline.food.FoodState;
+import com.wasteline.gear.ItemCondition;
+import com.wasteline.gear.Wetness;
 import com.wasteline.medical.BloodType;
 import com.wasteline.registry.WastelineDataMaps;
 import com.wasteline.registry.WastelineItems;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
@@ -13,7 +22,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
-/** Tooltip lines for WASTELINE items (client only). */
+/** Tooltip lines for WASTELINE items and states (client only, read-only). */
 @EventBusSubscriber(modid = WastelineMod.MOD_ID, value = Dist.CLIENT)
 public final class ItemTooltips {
     private ItemTooltips() {
@@ -22,14 +31,60 @@ public final class ItemTooltips {
     @SubscribeEvent
     static void onTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
+        List<Component> tip = event.getToolTip();
+
         BloodType type = stack.get(WastelineItems.BLOOD_TYPE.get());
         if (type != null) {
-            event.getToolTip().add(Component.translatable("tooltip.wasteline.blood_type", type.label())
-                    .withStyle(ChatFormatting.RED));
+            tip.add(Component.translatable("tooltip.wasteline.blood_type", type.label()).withStyle(ChatFormatting.RED));
         }
         if (stack.typeHolder().getData(WastelineDataMaps.MEDICAL_USE) != null) {
-            event.getToolTip().add(Component.translatable("tooltip.wasteline.medical_hint")
-                    .withStyle(ChatFormatting.GRAY));
+            tip.add(Component.translatable("tooltip.wasteline.medical_hint").withStyle(ChatFormatting.GRAY));
+        }
+
+        WastelineDataMaps.Clothing clothing = stack.typeHolder().getData(WastelineDataMaps.CLOTHING);
+        boolean showsCondition = clothing != null || stack.isDamageableItem()
+                || stack.has(WastelineItems.CONDITION.get());
+        if (showsCondition) {
+            ItemCondition.State s = ItemCondition.stateOf(stack);
+            tip.add(Component.translatable(s.translationKey()).withStyle(s.color));
+        }
+        if (clothing != null) {
+            if (clothing.insulation() > 0f) {
+                tip.add(Component.translatable("tooltip.wasteline.insulation", Math.round(clothing.insulation() * 100))
+                        .withStyle(ChatFormatting.GRAY));
+            }
+            if (clothing.waterproof() > 0f) {
+                tip.add(Component.translatable("tooltip.wasteline.waterproof", Math.round(clothing.waterproof() * 100))
+                        .withStyle(ChatFormatting.GRAY));
+            }
+            if (clothing.cargo() > 0) {
+                tip.add(Component.translatable("tooltip.wasteline.cargo", clothing.cargo()).withStyle(ChatFormatting.GRAY));
+            }
+            Wetness w = Wetness.of(Wetness.get(stack));
+            if (w != Wetness.DRY) {
+                tip.add(Component.translatable(w.translationKey()).withStyle(ChatFormatting.AQUA));
+            }
+        }
+
+        FoodState food = stack.get(WastelineItems.FOOD_STATE.get());
+        if (food != null && Minecraft.getInstance().level != null) {
+            long now = Minecraft.getInstance().level.getGameTime();
+            float used = FoodDecay.freshnessUsed(stack, now, WastelineConfig.DRIED_SHELF_MULTIPLIER.get());
+            String fresh = food.kind() == FoodState.Kind.ROTTEN ? "rotten" : used < 0.5f ? "fresh" : used < 0.85f ? "stale" : "spoiling";
+            ChatFormatting color = switch (fresh) {
+                case "fresh" -> ChatFormatting.GREEN;
+                case "stale" -> ChatFormatting.YELLOW;
+                case "spoiling" -> ChatFormatting.GOLD;
+                default -> ChatFormatting.DARK_RED;
+            };
+            tip.add(Component.translatable("food_state.wasteline." + food.kind().getSerializedName())
+                    .append(", ").append(Component.translatable("freshness.wasteline." + fresh)).withStyle(color));
+        }
+
+        if (FoodEvents.isWaterBottle(stack)) {
+            boolean safe = stack.getOrDefault(WastelineItems.WATER_SAFE.get(), false);
+            tip.add(Component.translatable(safe ? "tooltip.wasteline.water_safe" : "tooltip.wasteline.water_unsafe")
+                    .withStyle(safe ? ChatFormatting.AQUA : ChatFormatting.GOLD));
         }
     }
 }

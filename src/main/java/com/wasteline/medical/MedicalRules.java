@@ -88,10 +88,10 @@ public final class MedicalRules {
      * {@code secondBoundary} is true.
      *
      * @param diseases lookup of disease definitions by id (null for unknown)
-     * @param wet      whether the survivor is in rain or water (temporary cold trigger)
+     * @param coldChancePerMinute chance of catching a cold this minute from being cold (from the climate rules)
      */
     public static Outcome tick(MedicalState m, MedicalParams p, Function<Identifier, @Nullable Disease> diseases,
-                               RandomSource random, boolean secondBoundary, boolean wet) {
+                               RandomSource random, boolean secondBoundary, double coldChancePerMinute) {
         List<Identifier> caught = new ArrayList<>();
         List<Disease.Symptom> symptoms = new ArrayList<>();
         float tick = 1f / 20f;
@@ -120,7 +120,7 @@ public final class MedicalRules {
             m.setWoundsQuietly(wounds);
         }
 
-        if (secondBoundary && wet && expose(m, p, COLD, perSecond(p.wetColdChancePerMinute()), random)) {
+        if (secondBoundary && coldChancePerMinute > 0 && expose(m, p, COLD, perSecond(coldChancePerMinute), random)) {
             caught.add(COLD);
         }
 

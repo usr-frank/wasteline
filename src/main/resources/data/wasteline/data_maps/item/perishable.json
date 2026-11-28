@@ -1,0 +1,30 @@
+{
+  "values": {
+    "minecraft:beef": { "kind": "raw", "shelf_life_seconds": 1200 },
+    "minecraft:porkchop": { "kind": "raw", "shelf_life_seconds": 1200 },
+    "minecraft:mutton": { "kind": "raw", "shelf_life_seconds": 1200 },
+    "minecraft:chicken": { "kind": "raw", "shelf_life_seconds": 900 },
+    "minecraft:rabbit": { "kind": "raw", "shelf_life_seconds": 1200 },
+    "minecraft:cod": { "kind": "raw", "shelf_life_seconds": 900 },
+    "minecraft:salmon": { "kind": "raw", "shelf_life_seconds": 900 },
+    "minecraft:cooked_beef": { "kind": "cooked", "shelf_life_seconds": 3600 },
+    "minecraft:cooked_porkchop": { "kind": "cooked", "shelf_life_seconds": 3600 },
+    "minecraft:cooked_mutton": { "kind": "cooked", "shelf_life_seconds": 3600 },
+    "minecraft:cooked_chicken": { "kind": "cooked", "shelf_life_seconds": 3000 },
+    "minecraft:cooked_rabbit": { "kind": "cooked", "shelf_life_seconds": 3600 },
+    "minecraft:cooked_cod": { "kind": "cooked", "shelf_life_seconds": 3000 },
+    "minecraft:cooked_salmon": { "kind": "cooked", "shelf_life_seconds": 3000 },
+    "minecraft:bread": { "kind": "cooked", "shelf_life_seconds": 7200 },
+    "minecraft:apple": { "kind": "raw", "shelf_life_seconds": 5400 },
+    "minecraft:sweet_berries": { "kind": "raw", "shelf_life_seconds": 2400 },
+    "minecraft:glow_berries": { "kind": "raw", "shelf_life_seconds": 2400 },
+    "minecraft:melon_slice": { "kind": "raw", "shelf_life_seconds": 2400 },
+    "minecraft:carrot": { "kind": "raw", "shelf_life_seconds": 7200 },
+    "minecraft:potato": { "kind": "raw", "shelf_life_seconds": 9000 },
+    "minecraft:baked_potato": { "kind": "cooked", "shelf_life_seconds": 3600 },
+    "minecraft:mushroom_stew": { "kind": "cooked", "shelf_life_seconds": 2400 },
+    "minecraft:rabbit_stew": { "kind": "cooked", "shelf_life_seconds": 2400 },
+    "minecraft:beetroot_soup": { "kind": "cooked", "shelf_life_seconds": 2400 },
+    "minecraft:rotten_flesh": { "kind": "rotten", "shelf_life_seconds": 1 }
+  }
+}

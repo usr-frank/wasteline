@@ -102,7 +102,7 @@ public final class MedicalEvents {
         boolean second = player.tickCount % 20 == 0;
         MinecraftServer server = player.level().getServer();
         MedicalRules.Outcome o = MedicalRules.tick(m, mp, id -> disease(server, id), player.getRandom(),
-                second, player.isInWaterOrRain());
+                second, com.wasteline.climate.ClimateEvents.coldChancePerMinute(player));
         applyOutcome(player, body, o);
 
         if (second) {
@@ -204,7 +204,12 @@ public final class MedicalEvents {
         MedicalState m = player.getData(WastelineAttachments.MEDICAL);
 
         List<WastelineDataMaps.Exposure> exposures = used.typeHolder().getData(WastelineDataMaps.DISEASE_EXPOSURE);
-        if (exposures != null) {
+        boolean safeWater = used.getOrDefault(WastelineItems.WATER_SAFE.get(), false);
+        if (com.wasteline.food.FoodDecay.isRotten(used)) {
+            MedicalRules.expose(m, params(), WastelineMod.id("food_poisoning"),
+                    com.wasteline.config.WastelineConfig.ROTTEN_POISON_CHANCE.get(), player.getRandom());
+        }
+        if (exposures != null && !safeWater) {
             for (WastelineDataMaps.Exposure e : exposures) {
                 MedicalRules.expose(m, params(), e.disease(), e.chance(), player.getRandom());
             }

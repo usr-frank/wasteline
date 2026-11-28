@@ -29,11 +29,29 @@ public final class StaminaRules {
         long grams = 0;
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack stack = inv.getItem(i);
-            if (!stack.isEmpty()) {
-                grams += (long) gramsOf(stack, defaultGrams) * stack.getCount();
+            grams += stackGrams(stack, defaultGrams);
+        }
+        // Worn Curios items (gloves, vest, backpack...) and whatever is inside backpacks.
+        var curios = top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(player);
+        if (curios.isPresent()) {
+            var equipped = curios.get().getEquippedCurios();
+            for (int i = 0; i < equipped.getSlots(); i++) {
+                grams += stackGrams(equipped.getStackInSlot(i), defaultGrams);
             }
         }
         return grams / 1000f;
+    }
+
+    /** Weight of a stack, including the contents of a backpack. */
+    private static long stackGrams(ItemStack stack, int defaultGrams) {
+        if (stack.isEmpty()) {
+            return 0;
+        }
+        long grams = (long) gramsOf(stack, defaultGrams) * stack.getCount();
+        for (ItemStack inside : com.wasteline.gear.Backpacks.contents(stack)) {
+            grams += (long) gramsOf(inside, defaultGrams) * inside.getCount();
+        }
+        return grams;
     }
 
     public static int gramsOf(ItemStack stack, int defaultGrams) {

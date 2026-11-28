@@ -33,3 +33,11 @@ ${mod_description}
     versionRange="[0,)"
     ordering="NONE"
     side="BOTH"
+
+# Clothing slots (gloves, vest, belt, backpack, eyes, face).
+[[dependencies.${mod_id}]]
+    modId="curios"
+    type="required"
+    versionRange="[15.0.0,)"
+    ordering="NONE"
+    side="BOTH"

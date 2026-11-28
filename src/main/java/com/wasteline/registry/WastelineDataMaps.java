@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 
 import com.wasteline.WastelineMod;
+import com.wasteline.food.FoodState;
 import com.wasteline.medical.MedicalState;
 
 import net.minecraft.core.registries.Registries;
@@ -82,6 +83,49 @@ public final class WastelineDataMaps {
         ).apply(i, Exposure::new));
     }
 
+    /**
+     * A wearable piece: insulation (warmth it adds, 0-1 of "fully dressed"), waterproof (share of rain
+     * it keeps out, 0-1) and cargo (backpack slots, multiple of 9).
+     */
+    public record Clothing(float insulation, float waterproof, int cargo) {
+        public static final Codec<Clothing> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.floatRange(0f, 1f).optionalFieldOf("insulation", 0f).forGetter(Clothing::insulation),
+                Codec.floatRange(0f, 1f).optionalFieldOf("waterproof", 0f).forGetter(Clothing::waterproof),
+                Codec.intRange(0, 54).optionalFieldOf("cargo", 0).forGetter(Clothing::cargo)
+        ).apply(i, Clothing::new));
+    }
+
+    /** Food that rots: what state the item is in, and how long it keeps before rotting. */
+    public record Perishable(FoodState.Kind kind, int shelfLifeSeconds) {
+        public static final Codec<Perishable> CODEC = RecordCodecBuilder.create(i -> i.group(
+                FoodState.Kind.CODEC.fieldOf("kind").forGetter(Perishable::kind),
+                Codec.intRange(1, 100_000_000).fieldOf("shelf_life_seconds").forGetter(Perishable::shelfLifeSeconds)
+        ).apply(i, Perishable::new));
+    }
+
+    /** A repair kit: what it can fix ("clothing", "blades" or "any"), how much per use, and the most it restores to. */
+    public record RepairKit(String target, int amount, int cap) {
+        public static final Codec<RepairKit> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("target").forGetter(RepairKit::target),
+                Codec.intRange(1, 100).fieldOf("amount").forGetter(RepairKit::amount),
+                Codec.intRange(1, 100).optionalFieldOf("cap", 100).forGetter(RepairKit::cap)
+        ).apply(i, RepairKit::new));
+    }
+
+    public static final DataMapType<Item, RepairKit> REPAIR_KIT = DataMapType
+            .builder(WastelineMod.id("repair_kit"), Registries.ITEM, RepairKit.CODEC)
+            .build();
+
+    public static final DataMapType<Item, Clothing> CLOTHING = DataMapType
+            .builder(WastelineMod.id("clothing"), Registries.ITEM, Clothing.CODEC)
+            .synced(Clothing.CODEC, false) // tooltips show warmth on the client
+            .build();
+
+    public static final DataMapType<Item, Perishable> PERISHABLE = DataMapType
+            .builder(WastelineMod.id("perishable"), Registries.ITEM, Perishable.CODEC)
+            .synced(Perishable.CODEC, false) // tooltips show freshness on the client
+            .build();
+
     public static final DataMapType<Item, MedicalUse> MEDICAL_USE = DataMapType
             .builder(WastelineMod.id("medical_use"), Registries.ITEM, MedicalUse.CODEC)
             .synced(MedicalUse.CODEC, false) // the client must know, to not also "eat" the item when used on someone
@@ -100,5 +144,8 @@ public final class WastelineDataMaps {
         event.register(ITEM_WEIGHT);
         event.register(MEDICAL_USE);
         event.register(DISEASE_EXPOSURE);
+        event.register(CLOTHING);
+        event.register(PERISHABLE);
+        event.register(REPAIR_KIT);
     }
 }

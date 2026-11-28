@@ -36,6 +36,15 @@ public final class FoodRules {
 
     /** What an item gives when consumed, or null if it isn't food or drink. */
     public static @Nullable Nutrition nutritionOf(ItemStack stack) {
+        Nutrition n = baseNutritionOf(stack);
+        if (n != null && com.wasteline.food.FoodDecay.isRotten(stack)) {
+            float k = WastelineConfig.ROTTEN_NUTRITION.get().floatValue();
+            return new Nutrition(n.energy() * k, n.water() * k, n.volume());
+        }
+        return n;
+    }
+
+    private static @Nullable Nutrition baseNutritionOf(ItemStack stack) {
         Nutrition mapped = stack.typeHolder().getData(WastelineDataMaps.NUTRITION);
         if (mapped != null) {
             return mapped;

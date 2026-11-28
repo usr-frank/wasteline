@@ -4,7 +4,7 @@ A hardcore survival overhaul for Minecraft Java (NeoForge 26.1.2), inspired by D
 
 > Unofficial fan project. Not affiliated with or endorsed by Bohemia Interactive or Mojang.
 
-**Status:** Phases 1-2 done: blood, shock, energy, water, stomach and stamina replace hearts and hunger; carry weight; unconsciousness; permadeath with coastal respawn; a killable body stays behind when you log out; bleeding wounds, broken legs, seven diseases, medicine, blood types and transfusions. Next: Phase 3 (climate, clothing and items). See [docs/ROADMAP.md](docs/ROADMAP.md) for the full plan and [docs/DECISIONS.md](docs/DECISIONS.md) for why things are the way they are.
+**Status:** Phases 1-2 done: blood, shock, energy, water, stomach and stamina replace hearts and hunger; carry weight; unconsciousness; permadeath with coastal respawn; a killable body stays behind when you log out; bleeding wounds, broken legs, seven diseases, medicine, blood types and transfusions; body heat, wetness, clothing with condition, Curios slots, backpacks, food that rots and water you have to treat. Next: Phase 4 (the Scarcity Engine loot economy). Requires Curios. See [docs/ROADMAP.md](docs/ROADMAP.md) for the full plan and [docs/DECISIONS.md](docs/DECISIONS.md) for why things are the way they are.
 
 ## Building
 

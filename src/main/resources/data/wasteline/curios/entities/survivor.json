@@ -1,0 +1,4 @@
+{
+  "entities": ["minecraft:player"],
+  "slots": ["hands", "body", "belt", "back", "eyes", "face"]
+}
