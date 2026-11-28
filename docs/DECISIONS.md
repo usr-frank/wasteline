@@ -13,7 +13,13 @@ Owner feedback: "the map feels empty at the start". Owner's choices: coastal ham
 
 Spacing is 8 chunks. Live on a Coast world: from points every 400 blocks along the coast, the nearest hamlet was 130-380 blocks away. Since every respawn is a random beach within `beachSearchRadius`, everyone now starts near shelter.
 
-**Spawn town** (`wasteline:spawn_town`): one town near the world origin. It uses vanilla's `concentric_rings` placement (as strongholds do) with count 1 and distance 1, so the spot is 4±1.25 chunks from 0,0, snapped to a land biome within 112 blocks, then `search` 64 finds the best site nearby. It was 81-164 blocks from the origin on three seeds.
+**Spawn town** (`wasteline:spawn_town`): one town near the world origin. It uses vanilla's `concentric_rings` placement (as strongholds do) with count 1 and distance 1, so the spot is 4±1.25 chunks from 0,0, snapped to a land biome within 112 blocks, then `search` 96 finds the best site nearby. It was 81-164 blocks from the origin on three seeds.
+
+**First fresh playtest world (its origin is a jungle): the spawn town was missing and the nearest hamlet 515 blocks away.** Two causes:
+- Minecraft re-checks the biome at the chosen centre. A site centred on a river or rocky shore made the whole settlement fail, so the site search now skips centres whose biome isn't allowed.
+- The spawn town and hamlets only allowed temperate biomes. They now use `#wasteline:has_structure/any_land` (every land biome except rivers, oceans and peaks; slope and water rules still apply).
+
+On that seed: spawn town 48 blocks from the origin, hamlets 71-240 blocks from points along the coast. Creating a Coast world now takes about 30 s, because of the one-time ring placement and the 96-block site search.
 
 **Cars in the world**: towns get 2-3 cars, hamlets 0-1, military zones 0-1, parked along road segments (part `CAR`). Each is a real `Car` entity spawned during chunk generation, only by the chunk holding its centre, so it appears once. `carDrivableChance` (0.2) of them have every part and 3-8 L. The rest are wrecks missing 1-3 parts (battery, spark plug, radiator, or wheels) with at most 2 L, and never start as found (`CarRules.found`). Both are decided from the position, so they are stable.
 

@@ -4,7 +4,7 @@
     "count": 1,
     "distance": 1,
     "spread": 1,
-    "preferred_biomes": "#wasteline:has_structure/coastal_hamlet",
+    "preferred_biomes": "#wasteline:has_structure/any_land",
     "salt": 0
   },
   "structures": [

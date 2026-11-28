@@ -79,7 +79,14 @@ public class Settlement extends Structure {
         int bestX = cx, bestZ = cz;
         for (int ox = -search; ox <= search; ox += 32) {
             for (int oz = -search; oz <= search; oz += 32) {
-                List<SettlementLayout.Plan> plans = plan(cx + ox, cz + oz, RandomSource.create(seed), ground, sea);
+                int x = cx + ox, z = cz + oz;
+                // Minecraft re-checks the biome at the chosen centre, so skip sites centred on a river, a rocky
+                // shore or anything else the structure's biome list doesn't allow.
+                if (!context.validBiome().test(context.biomeSource().getNoiseBiome(QuartPos.fromBlock(x),
+                        QuartPos.fromBlock(ground.applyAsInt(x, z)), QuartPos.fromBlock(z), context.randomState().sampler()))) {
+                    continue;
+                }
+                List<SettlementLayout.Plan> plans = plan(x, z, RandomSource.create(seed), ground, sea);
                 long n = plans.stream().filter(p -> p.part().isBuilding()).count();
                 if (n > bestCount) {
                     best = plans;
