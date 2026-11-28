@@ -28,7 +28,7 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
  */
 public class Settlement extends Structure {
     public enum Layout implements StringRepresentable {
-        TOWN, MILITARY, HAMLET;
+        TOWN, MILITARY, HAMLET, CITY;
 
         public static final Codec<Layout> CODEC = StringRepresentable.fromEnum(Layout::values);
 
@@ -86,7 +86,7 @@ public class Settlement extends Structure {
                         QuartPos.fromBlock(ground.applyAsInt(x, z)), QuartPos.fromBlock(z), context.randomState().sampler()))) {
                     continue;
                 }
-                List<SettlementLayout.Plan> plans = plan(x, z, RandomSource.create(seed), ground, sea);
+                List<SettlementLayout.Plan> plans = plan(x, z, RandomSource.create(seed), ground, sea, context.seed());
                 long n = plans.stream().filter(p -> p.part().isBuilding()).count();
                 if (n > bestCount) {
                     best = plans;
@@ -99,17 +99,22 @@ public class Settlement extends Structure {
         if (bestCount < minBuildings) {
             return Optional.empty();
         }
-        List<SettlementLayout.Plan> chosen = best;
+        // Every piece carries the place name, so it can be shown when a survivor walks in (see PlaceNames).
+        String placeName = layout == Layout.MILITARY ? "Restricted area" : SettlementNames.name(context.seed(), bestX, bestZ);
+        List<SettlementLayout.Plan> chosen = best.stream()
+                .map(p -> p.label().isEmpty() ? new SettlementLayout.Plan(p.part(), p.box(), p.facing(), placeName) : p).toList();
         // The structure's biome is checked at this position: the centre of the chosen site.
         BlockPos at = new BlockPos(bestX, ground.applyAsInt(bestX, bestZ), bestZ);
         return Optional.of(new GenerationStub(at, builder -> chosen.forEach(p -> builder.addPiece(new SettlementPiece(p)))));
     }
 
-    private List<SettlementLayout.Plan> plan(int cx, int cz, RandomSource random, IntBinaryOperator ground, int sea) {
+    private List<SettlementLayout.Plan> plan(int cx, int cz, RandomSource random, IntBinaryOperator ground, int sea, long seed) {
+        String name = SettlementNames.name(seed, cx, cz);
         return switch (layout) {
-            case TOWN -> SettlementLayout.town(cx, cz, random, ground, sea);
+            case TOWN -> SettlementLayout.town(cx, cz, random, ground, sea, false, name);
+            case CITY -> SettlementLayout.town(cx, cz, random, ground, sea, true, name);
             case MILITARY -> SettlementLayout.military(cx, cz, random, ground, sea);
-            case HAMLET -> SettlementLayout.hamlet(cx, cz, random, ground, sea);
+            case HAMLET -> SettlementLayout.hamlet(cx, cz, random, ground, sea, name);
         };
     }
 

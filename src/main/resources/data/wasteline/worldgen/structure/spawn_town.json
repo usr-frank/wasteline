@@ -1,7 +1,7 @@
 {
   "type": "wasteline:settlement",
-  "layout": "town",
-  "min_buildings": 4,
+  "layout": "city",
+  "min_buildings": 8,
   "search": 96,
   "biomes": "#wasteline:has_structure/any_land",
   "spawn_overrides": {},

@@ -3,6 +3,28 @@
 Newest first. Each entry: date, decision, reason. Later sessions must not undo these without a new entry.
 
 
+## 2026-11-28 — Second playtest: fixes, a real city, signs and roads
+
+Owner's list of player feedback, and what was done:
+
+- **Rags don't work.** The rules worked; the use didn't feel like anything. A rag took a 3 s hold with no animation, and did nothing if you weren't bleeding. Now rags, bandages, disinfectant and splints use 1.5 s (splint 3 s) with the brushing animation, say "You are not bleeding: rags and bandages only stop bleeding" (the rag is kept), and the tooltip says "Stops bleeding: hold right-click". Checked live: a bleeding wound was dressed with a rag and one rag used.
+- **Sick from cooked food.** Cooking never carries disease, but cooked meat rotted after 1 h (40 min carried), and rotten food poisons 80% of the time with no warning. Now cooked food keeps 3x longer, rotten food can only be eaten while sneaking ("This food is rotten..."), and every new disease is named in chat when it starts ("You feel sick: Food poisoning"), whatever caused it.
+- **Can't wear gloves.** Curios clothing (gloves, vest, belt, backpack, glasses, bandana, gas mask) could only be worn through Curios' own slot screen. Right-click now wears it (`gear.QuickWear`), swapping with what's in the slot; sneak + use keeps the item's own action (the gas mask filter). Checked live.
+- **Hard to hydrate with food.** Foods outside the nutrition map gave no water. New `waterPerNutrition` (25 per vanilla nutrition point); fruit and vegetables, and soups/stews, give more.
+- **Can't drink from a bucket.** Sneak + use a water bucket: 800 water (`bucketDrinkWater`), the same cholera risk as a river, an empty bucket back.
+- **Torches should warm.** Torches and lanterns, placed within `fireRadius` or held, count as heat at `torchWarmth` (0.35) of a fire.
+- **Infected bodies disappear.** Bodies now stay `infectedBodySeconds` (300) instead of 1 s, without the red tint, and `infectedLootChance` (35%) of them drop one item of their kind's loot usage (police, military, medic, town). Bodies don't count toward the spawn cap.
+- **Not enough loot.** Every loot type's nominal/min now scales by `lootMultiplier` (3). The JSON counts were tuned before the coast had dozens of hamlets and towns sharing them.
+- **Car parts confusing.** Right-click a car holding a part fits as many as it needs and says what's still missing ("Car Wheel fitted. Still needs: Car Battery, Spark Plug, Radiator"); getting into a car that won't start says the same. Checked live.
+- **Bigger buildings at spawn; multi-story buildings.** New parts: **townhouse** (2 floors), **apartment block** (3 floors, two flats per floor), **supermarket** (glass front, aisles of barrels). Floors are 5 blocks apart, with a ladder shaft, windows and furniture on every floor. The spawn town is now a **city** (layout `city`): a 90-120 block main street, a cross street, two back streets 36 blocks to each side, most buildings multi-story, at least 8 buildings (20 or more on flat ground in the GameTest).
+- **Towns need signs and names; roads and sidewalks.** Every settlement gets an original two-part name (`world.SettlementNames`, e.g. "Larkford", "Saltwick"). Sign posts stand where the main street begins and ends, and the military gate sign reads "RESTRICTED AREA". The name shows above the hotbar when you walk in (`world.PlaceNames`; checked live). Town and city streets are now **paved**: asphalt with a dashed yellow centre line between raised sidewalks (hamlet lanes stay gravel). Towns always have a cross street.
+- **Roads between towns** (`wasteline:road_network`, `world.RoadPlanner`): every town is joined to its east and south neighbours by an L-shaped paved road. It leaves along one town's main or cross street and enters the other along the matching street, so roads join streets instead of cutting through houses; near towns, off-street tiles are left out. Roads are planned chunk by chunk from the towns structure set's own placement (a road structure candidate in every chunk), so no global map is needed. Known limits: no bridges (roads stop at water), a road can lead to a town site that failed to generate, roads keep 260 blocks clear of 0,0 (the spawn city), and a road can occasionally cross a hamlet or military zone.
+
+**Bug found while testing:** setting a sign's text during world generation crashed the server (the sign has no level yet, and `setText` sends a block update). Sign text is now loaded as block-entity data instead.
+
+**GameTests (+11, 121 total):** wearing (gloves), fitting car parts, bucket drinking, water from food, torch warmth, bodies staying, infected loot and the loot multiplier, the city (size, multi-story share, signs, names), an apartment's three floors and ladder, sign text, and roads (along street lines, none across a town's houses, none over water or at spawn). NeoForge's `FakePlayer` has no Curios slots (they are added at login), so wearing was checked live.
+
+
 ## 2026-11-28 — After the first playtest: a busier coast, cars, a starting pistol
 
 Owner feedback: "the map feels empty at the start". Owner's choices: coastal hamlets **and** a town at spawn; most cars wrecked but about 1 in 5 drivable; the starting pistol comes from **TaCZ, which is now required** on the playtest server and for players.

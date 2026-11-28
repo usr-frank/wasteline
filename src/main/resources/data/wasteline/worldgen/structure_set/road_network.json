@@ -1,0 +1,11 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 90417623,
+    "separation": 0,
+    "spacing": 1
+  },
+  "structures": [
+    { "structure": "wasteline:road_network", "weight": 1 }
+  ]
+}

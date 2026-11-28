@@ -30,6 +30,8 @@ public final class WastelineWorldgen {
 
     public static final Supplier<StructureType<Settlement>> SETTLEMENT =
             STRUCTURE_TYPES.register("settlement", () -> () -> Settlement.CODEC);
+    public static final Supplier<StructureType<com.wasteline.world.RoadNetwork>> ROAD_NETWORK =
+            STRUCTURE_TYPES.register("road_network", () -> () -> com.wasteline.world.RoadNetwork.CODEC);
     public static final Supplier<StructurePieceType> SETTLEMENT_PIECE =
             PIECE_TYPES.register("settlement_piece", () -> (StructurePieceType.ContextlessType) SettlementPiece::new);
 

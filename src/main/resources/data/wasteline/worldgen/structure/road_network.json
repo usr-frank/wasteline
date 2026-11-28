@@ -1,0 +1,9 @@
+{
+  "type": "wasteline:road_network",
+  "towns": "wasteline:towns",
+  "spawn_clearance": 260,
+  "biomes": "#minecraft:is_overworld",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}

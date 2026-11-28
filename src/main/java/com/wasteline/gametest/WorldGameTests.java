@@ -7,6 +7,7 @@ import com.wasteline.WastelineMod;
 import com.wasteline.registry.WastelineDataMaps;
 import com.wasteline.world.Coastline;
 import com.wasteline.world.SettlementLayout;
+import com.wasteline.world.SettlementNames;
 import com.wasteline.world.SettlementLayout.Part;
 import com.wasteline.world.SettlementLayout.Plan;
 import com.wasteline.world.SettlementPiece;
@@ -38,6 +39,10 @@ final class WorldGameTests {
         WastelineGameTests.test("coastal_hamlet_layout", WorldGameTests::hamletLayout);
         WastelineGameTests.test("cars_park_on_roads", WorldGameTests::carsOnRoads);
         WastelineGameTests.test("found_cars_drivable_or_wrecked", WorldGameTests::foundCars);
+        WastelineGameTests.test("city_is_big_with_multi_story_buildings", WorldGameTests::cityLayout);
+        WastelineGameTests.test("apartment_has_three_floors_and_a_ladder", WorldGameTests::apartmentFloors);
+        WastelineGameTests.test("signs_show_the_place_name", WorldGameTests::signText);
+        WastelineGameTests.test("roads_join_towns_along_their_streets", WorldGameTests::roads);
     }
 
     private static void coastline(GameTestHelper h) {
@@ -89,7 +94,7 @@ final class WorldGameTests {
             List<Plan> plans = SettlementLayout.town(0, 0, RandomSource.create(seed), flat, SEA);
             long buildings = plans.stream().filter(p -> p.part().isBuilding()).count();
             h.assertTrue(buildings >= 6, "a town on flat ground has buildings (" + buildings + ")");
-            h.assertTrue(count(plans, Part.ROAD) >= 6, "a town has a street");
+            h.assertTrue(count(plans, Part.STREET) >= 6, "a town has paved streets");
             h.assertTrue(count(plans, Part.CLINIC) <= 1 && count(plans, Part.POLICE) <= 1, "one clinic and police station at most");
             noOverlaps(h, plans);
             for (Plan p : plans) {
@@ -125,6 +130,85 @@ final class WorldGameTests {
         h.succeed();
     }
 
+    private static void cityLayout(GameTestHelper h) {
+        for (long seed = 0; seed < 10; seed++) {
+            List<Plan> city = SettlementLayout.town(0, 0, RandomSource.create(seed), (x, z) -> 70, SEA, true, "Testhaven");
+            long buildings = city.stream().filter(p -> p.part().isBuilding()).count();
+            long tall = city.stream().filter(p -> p.part().floors > 1).count();
+            h.assertTrue(buildings >= 20, "a city has many buildings (" + buildings + ")");
+            h.assertTrue(tall >= 6, "a city has many multi-story buildings (" + tall + ")");
+            h.assertTrue(count(city, Part.SIGN) == 2 && city.stream().filter(p -> p.part() == Part.SIGN)
+                    .allMatch(p -> p.label().equals("Testhaven")), "a name sign at each end of the main street");
+            h.assertTrue(count(city, Part.SUPERMARKET) <= 1, "at most one supermarket");
+            noOverlaps(h, city);
+        }
+        String a = SettlementNames.name(42L, 100, 200), b = SettlementNames.name(42L, 100, 200);
+        h.assertTrue(a.equals(b) && !a.isEmpty() && Character.isUpperCase(a.charAt(0)), "names are stable (" + a + ")");
+        java.util.Set<String> names = new java.util.HashSet<>();
+        for (int i = 0; i < 50; i++) {
+            names.add(SettlementNames.name(42L, i * 448, i * 97));
+        }
+        h.assertTrue(names.size() > 30, "names vary (" + names.size() + " different of 50)");
+        h.succeed();
+    }
+
+    private static void apartmentFloors(GameTestHelper h) {
+        BlockPos origin = h.absolutePos(new BlockPos(0, 1, 0));
+        SettlementPiece flat = new SettlementPiece(Plan.at(Part.APARTMENT, origin.getX(), origin.getY(), origin.getZ(), Direction.SOUTH));
+        flat.postProcess(h.getLevel(), h.getLevel().structureManager(), h.getLevel().getChunkSource().getGenerator(),
+                h.getLevel().getRandom(), BoundingBox.infinite(), h.getLevel().getChunkAt(origin).getPos(), origin);
+        int ladders = 0, beds = 0;
+        BoundingBox b = flat.getBoundingBox();
+        for (BlockPos p : BlockPos.betweenClosed(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ())) {
+            var s = h.getLevel().getBlockState(p);
+            if (s.is(Blocks.LADDER)) ladders++;
+            if (s.is(BlockTags.BEDS)) beds++;
+        }
+        h.assertTrue(ladders == 2 * SettlementLayout.STOREY, "a ladder runs up to the top floor (" + ladders + ")");
+        h.assertTrue(beds == 3 * 2 * 2, "two flats with a bed on each of three floors (" + beds + " bed blocks)");
+        int storey = SettlementLayout.STOREY;
+        h.assertTrue(!h.getLevel().getBlockState(flat.worldPos(5, 2 * storey, 5)).isAir(), "the top floor has a floor");
+        h.succeed();
+    }
+
+    private static void signText(GameTestHelper h) {
+        BlockPos at = h.absolutePos(new BlockPos(1, 1, 1));
+        SettlementPiece sign = new SettlementPiece(Plan.at(Part.SIGN, at.getX(), at.getY(), at.getZ(), Direction.SOUTH, "Saltwick|Pop. 0"));
+        sign.postProcess(h.getLevel(), h.getLevel().structureManager(), h.getLevel().getChunkSource().getGenerator(),
+                h.getLevel().getRandom(), BoundingBox.infinite(), h.getLevel().getChunkAt(at).getPos(), at);
+        BlockPos top = sign.worldPos(0, 2, 0);
+        h.assertTrue(h.getLevel().getBlockEntity(top) instanceof net.minecraft.world.level.block.entity.SignBlockEntity s
+                && s.getFrontText().getMessage(0, false).getString().equals("Saltwick")
+                && s.getFrontText().getMessage(1, false).getString().equals("Pop. 0"), "the sign reads the place name");
+        h.succeed();
+    }
+
+    private static void roads(GameTestHelper h) {
+        // Towns on a 28-chunk grid (448 blocks); a flat dry world.
+        int spacing = 28;
+        com.wasteline.world.RoadPlanner.TownGrid grid = (a, b) -> new int[] {a * 448 + 136, b * 448 + 200};
+        java.util.function.IntBinaryOperator flat = (x, z) -> 70;
+        // The east road from town (1,1) at (584, 648) runs along z = 648 toward town (2,1) at (1032, 648).
+        List<Plan> mid = com.wasteline.world.RoadPlanner.tilesInChunk(800 >> 4, 648 >> 4, spacing, grid, flat, SEA, 100);
+        h.assertTrue(mid.stream().anyMatch(t -> t.box().minZ() == 646 && t.box().maxZ() == 650),
+                "a road runs along the main-street line between two towns");
+        // Inside a town, only tiles on its street lines: none cut across its houses.
+        for (int cx = 584 - 64; cx <= 584 + 64; cx += 16) {
+            for (int cz = 648 - 24; cz <= 648 + 24; cz += 16) {
+                for (Plan t : com.wasteline.world.RoadPlanner.tilesInChunk(cx >> 4, cz >> 4, spacing, grid, flat, SEA, 100)) {
+                    boolean mainLine = t.box().minZ() + 2 == 648, crossLine = t.box().minX() + 2 == 584;
+                    h.assertTrue(mainLine || crossLine || Math.abs(t.box().getCenter().getX() - 584) > 72
+                            || Math.abs(t.box().getCenter().getZ() - 648) > 26, "no road tiles across a town's houses");
+                }
+            }
+        }
+        h.assertTrue(com.wasteline.world.RoadPlanner.tilesInChunk(800 >> 4, 648 >> 4, spacing, grid, (x, z) -> SEA, SEA, 100).isEmpty(),
+                "no roads over water");
+        h.assertTrue(com.wasteline.world.RoadPlanner.tilesInChunk(0, 0, spacing, (a, b) -> new int[] {a * 448, b * 448}, flat, SEA, 100)
+                .isEmpty(), "no roads right at world spawn (the spawn city has its own streets)");
+        h.succeed();
+    }
+
     private static void hamletLayout(GameTestHelper h) {
         for (long seed = 0; seed < 20; seed++) {
             List<Plan> plans = SettlementLayout.hamlet(0, 0, RandomSource.create(seed), (x, z) -> 66, SEA);
@@ -147,7 +231,7 @@ final class WorldGameTests {
             h.assertTrue(cars >= 2 && cars <= 3, "a town has 2-3 cars (" + cars + ")");
             for (Plan car : plans) {
                 if (car.part() != Part.CAR) continue;
-                h.assertTrue(plans.stream().anyMatch(r -> r.part() == Part.ROAD && r.box().minX() <= car.box().minX()
+                h.assertTrue(plans.stream().anyMatch(r -> r.part().isRoad() && r.box().minX() <= car.box().minX()
                         && r.box().maxX() >= car.box().maxX() && r.box().minZ() <= car.box().minZ() && r.box().maxZ() >= car.box().maxZ()
                         && r.box().minY() == car.box().minY()), "every car sits on a road segment");
             }

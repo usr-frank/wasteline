@@ -76,7 +76,9 @@ src/main/java/com/wasteline/
   compat/tacz/          TaczCompat (runtime event bridge, no compile dependency), Gunfire (noise, wear, jams)
   base/                 BasePartBlock (fence), GateBlock + GateBlockEntity (lock), FlagpoleBlock, BaseLedger
                         (decay SavedData), LockRules (pure: codes, raid windows), BaseEvents
-  world/                Coastline (density function), Settlement (structure: towns, military zones), SettlementLayout (pure planner), SettlementPiece (buildings)
+  world/                Coastline (density function), Settlement (structure: cities, towns, hamlets, military zones), SettlementLayout (pure planner),
+                        SettlementPiece (buildings, streets, signs), SettlementNames, PlaceNames (name on entering), RoadNetwork + RoadPlanner (roads between towns)
+  gear/QuickWear        right-click to wear Curios clothing
   navigation/           NavRules (pure: bearings, radio dial), RadioItem, NavigationEvents (no coordinates, login messages, radio reach)
   compat/voicechat/     WastelineVoicePlugin (Simple Voice Chat plugin, radios; loaded only by that mod)
   vehicle/              Car (entity: driving, parts compartment, fuel), CarRules (pure), CarItem (admin placer)
