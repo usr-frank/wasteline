@@ -13,7 +13,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
  */
 public final class WastelineConfig {
     /** Bump when a config key is renamed or its meaning changes, and add a migration. */
-    public static final int CURRENT_CONFIG_VERSION = 1;
+    public static final int CURRENT_CONFIG_VERSION = 2;
 
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
@@ -175,6 +175,24 @@ public final class WastelineConfig {
     public static final ModConfigSpec.IntValue LOGOUT_BODY_SECONDS = BUILDER
             .comment("How long a logged-out survivor's body stays in the world (0 = disabled).")
             .defineInRange("logoutBodySeconds", 15, 0, 600);
+
+    static { BUILDER.pop(); }
+
+    // ------------------------------------------------------------ medical
+    static { BUILDER.comment("Wounds, diseases and medicine.").push("medical"); }
+
+    public static final ModConfigSpec.DoubleValue BLOOD_DRAIN_PER_WOUND = BUILDER
+            .comment("Blood drained per second per wound at 100% severity (before infection multiplier).")
+            .defineInRange("bloodDrainPerWound", 2.0, 0.0, 100.0);
+    public static final ModConfigSpec.DoubleValue INFECTION_BLOOD_DRAIN_MULTIPLIER = BUILDER
+            .comment("Infected wounds drain this many times faster.")
+            .defineInRange("infectionBloodDrainMultiplier", 2.0, 1.0, 10.0);
+    public static final ModConfigSpec.DoubleValue WOUND_INFECTION_RATE = BUILDER
+            .comment("How quickly wounds become infected (ticks per second, unbandaged only).")
+            .defineInRange("woundInfectionRate", 1.0, 0.0, 100.0);
+    public static final ModConfigSpec.IntValue WOUND_INFECTION_MIN_TICKS = BUILDER
+            .comment("Ticks before an unbandaged wound starts to show infection symptoms.")
+            .defineInRange("woundInfectionMinTicks", 1200, 0, 100000);
 
     static { BUILDER.pop(); }
 

@@ -5,6 +5,8 @@ import java.util.function.Supplier;
 import com.wasteline.WastelineMod;
 import com.wasteline.body.BodyState;
 import com.wasteline.lifecycle.LogoutBodies;
+import com.wasteline.medical.DiseaseState;
+import com.wasteline.medical.WoundState;
 
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -29,6 +31,24 @@ public final class WastelineAttachments {
     public static final Supplier<AttachmentType<LogoutBodies.BodyTag>> LOGOUT_BODY = ATTACHMENT_TYPES.register("logout_body",
             () -> AttachmentType.builder(() -> LogoutBodies.BodyTag.NONE)
                     .serialize(LogoutBodies.BodyTag.CODEC)
+                    .build());
+
+    /**
+     * Wounds on the survivor. Saved, synced only to the owning player.
+     */
+    public static final Supplier<AttachmentType<WoundState>> WOUNDS = ATTACHMENT_TYPES.register("wounds",
+            () -> AttachmentType.builder(WoundState::new)
+                    .serialize(WoundState.CODEC)
+                    .sync((holder, to) -> holder == to, WoundState.STREAM_CODEC)
+                    .build());
+
+    /**
+     * Active diseases on the survivor. Saved, synced only to the owning player.
+     */
+    public static final Supplier<AttachmentType<DiseaseState>> DISEASES = ATTACHMENT_TYPES.register("diseases",
+            () -> AttachmentType.builder(DiseaseState::new)
+                    .serialize(DiseaseState.CODEC)
+                    .sync((holder, to) -> holder == to, DiseaseState.STREAM_CODEC)
                     .build());
 
     private WastelineAttachments() {

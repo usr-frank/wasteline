@@ -1,0 +1,22 @@
+{
+  "name": "Wound Infection",
+  "stages": [
+    {
+      "name": "Localized",
+      "duration_ticks": 2400,
+      "symptoms": ["slowness"]
+    },
+    {
+      "name": "Systemic",
+      "duration_ticks": 3600,
+      "symptoms": ["slowness", "mining_fatigue", "nausea"]
+    },
+    {
+      "name": "Septic",
+      "duration_ticks": 2400,
+      "symptoms": ["slowness", "mining_fatigue", "nausea", "weakness"]
+    }
+  ],
+  "cures": ["tetracycline"],
+  "contagious": false
+}

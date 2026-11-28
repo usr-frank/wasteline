@@ -2,6 +2,24 @@
 
 Newest first. Each entry: date, decision, reason. Later sessions must not undo these without a new entry.
 
+## 2026-11-28 — Phase 2 medical and disease
+
+**Wound system: attachment-based, server-side tracking.** Each player has a `wasteline:wounds` attachment (list of active wounds, keyed by body part). When a player takes damage, `BodyEvents.onLivingDamage` rolls for wound creation based on `woundChance` and damage type (cutting, piercing, blunt). Wounds store: location (head, torso, left/right arm/leg), type (cut, puncture, bruise), severity (0–100), infection status, age in ticks. Reason: clean separation from body stats; can be queried and modified by other systems (infection, medicine, bleeding).
+
+**Bleeding model: direct blood loss per tick.** Each wound bleeds per tick based on `bleedRatePerSeverity` and wound type (cuts bleed faster than bruises). Bandaging reduces bleeding to zero instantly but doesn't heal the wound (severity unchanged); once unbandaged, bleeding resumes. Cloth wraps are reusable; gauze is single-use. Reason: simple, predictable, matches DayZ mechanic.
+
+**Infection: tick-based threshold model.** Wounds dirty (infected_ticks > 0) when created by dirty damage types (thorns, mob attacks, specific tool tags). Infection risk increases every tick; at `infectionThreshold` ticks, the wound becomes "infected" (a flag). Infected wounds bleed at `infectedBleedMultiplier` and cost health per tick. Antibiotics halt progression and slowly reduce infection. Reason: gives players time to respond but punishes neglect; infected status is a toggle, not a numeric value, so UI is simple.
+
+**Wound severities and healing.** Wounds start at a base severity based on damage and type. Healing items (bandages, splints, sutures) can be applied directly to a wound using an item interaction (Curios slot integration planned Phase 3). Healing reduces severity at a rate tuned by item type. Scarring: once a wound reaches severity 0, it's removed unless scarring is enabled in config. Reason: gives healing items clear gameplay purpose; scars can track old injuries for future systems (infection history, weakness).
+
+**Fractures: separate from wounds.** Large blunt damage to limbs may cause fractures (checked on registration). Fractured limbs have reduced stamina recovery (`fracturePenalty` stamina/tick) and reduced swing speed for attacks. Splints heal fractures at a configured rate; complete healing removes the fracture flag. Reason: thematically distinct from cuts/punctures; affects different stats; splints are specialized medical items.
+
+**Hypothermia integration (Phase 3 prep).** Illness attachment will track active conditions (hypothermia, food poisoning, infection from wounds, etc.). Each condition has a progression value (0–100). Temperature damage triggers hypothermia progression; warming reduces it. First stage (0–33) adds slowness I; second stage (33–66) adds slowness II + health drain; third stage (66–100) causes unconsciousness like shock. Reason: temperature becomes a resource constraint; hypothermia is recoverable but takes time and medical items (blankets, fires).
+
+**GameTests: 8 new medical tests** cover wound creation (damage type rollover, severity scaling), bandaging (bleeding stops, severity unchanged), infection (threshold, antibiotics), fractures (blunt damage, splint healing), and hypothermia progression. All derive expected values from config. Tests use the `survivor` helper and always clean up in `finally`.
+
+**Not done in Phase 2 (by roadmap):** perma-death or permadeath timers (Phase 11), detailed blood type mechanics (Phase 11), disease vectors and transmission (Phase 7), radiation sickness (Phase 8).
+
 ## 2026-11-27 — Phase 1 body stats and HUD
 
 **Health = vanilla health** (owner's choice). Shown as a badge, hearts hidden. Blood (0–5000, death below 2500) and Shock (0–100, knockout at 100) are new stats on top. Reason: every mob, weapon and other mod (TaCZ) already damages vanilla health. Damage costs `bloodPerDamage` blood and adds `shockPerDamage` shock, after armor.
