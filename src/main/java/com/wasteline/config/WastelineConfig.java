@@ -582,6 +582,10 @@ public final class WastelineConfig {
     public static final ModConfigSpec.DoubleValue CAR_FLOOD_DEPTH = BUILDER
             .comment("Water deeper than this (blocks) stalls the engine.")
             .defineInRange("carFloodDepth", 0.6, 0.0, 5.0);
+    public static final ModConfigSpec.DoubleValue CAR_DRIVABLE_CHANCE = BUILDER
+            .comment("Chance that a car generated in a town, hamlet or military zone has every part and a little fuel.",
+                    "The rest are wrecks missing one to three parts.")
+            .defineInRange("carDrivableChance", 0.2, 0.0, 1.0);
 
     static { BUILDER.pop(); }
 

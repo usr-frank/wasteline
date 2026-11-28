@@ -22,7 +22,7 @@ Note: in 26.1 the server config is written to `<game dir>/config/wasteline-serve
 | GeckoLib (pinned, not used yet: see DECISIONS Phase 5) | 5.5.3 — `com.geckolib:geckolib-neoforge-26.1.2` |
 | Curios (required since Phase 3) | 15.0.0+26.1.2 |
 | Simple Voice Chat API (optional, radios) | 2.6.27 (compileOnly, maven.maxhenkel.de) |
-| TaCZ Renovated (optional, runtime bridge only) | 1.1.8 R3-hotfix4, CurseForge only |
+| TaCZ Renovated (runtime bridge only; required for the starting pistol and gun loot) | 1.1.8 R3-hotfix4 (CurseForge, or the GitHub release of q14433686-arch/TaCZ_Renovated) |
 
 Mod ID `wasteline`, base package `com.wasteline`, license MIT (code only).
 

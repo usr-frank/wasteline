@@ -97,6 +97,14 @@ public class Car extends Entity {
         refreshParts();
     }
 
+    /** Fills the parts compartment and tank as the car is found in the world. */
+    public void stock(CarRules.Found found) {
+        for (int i = 0; i < PART_SLOTS; i++) {
+            parts.setItem(i, i < found.parts().size() ? found.parts().get(i).copy() : ItemStack.EMPTY);
+        }
+        setFuel(found.fuel());
+    }
+
     /** Recomputes whether the car can run (server side; synced to clients). */
     public void refreshParts() {
         if (level().isClientSide()) {

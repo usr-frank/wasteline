@@ -3,6 +3,27 @@
 Newest first. Each entry: date, decision, reason. Later sessions must not undo these without a new entry.
 
 
+## 2026-11-28 — After the first playtest: a busier coast, cars, a starting pistol
+
+Owner feedback: "the map feels empty at the start". Owner's choices: coastal hamlets **and** a town at spawn; most cars wrecked but about 1 in 5 drivable; the starting pistol comes from **TaCZ, which is now required** on the playtest server and for players.
+
+**Coastal hamlets** (`wasteline:coastal_hamlet`, layout `hamlet`): a short lane with 3-6 small buildings (houses, a new **shed** with a chest and grindstone, sometimes a corner shop) and usually a car. New structure options:
+- `near_ocean`: the site needs an ocean biome within 128 blocks, checked on two rings of the biome source (cheap, no chunks).
+- `search`: try sites on a 32-block grid around the candidate and keep the one with the most buildings, so lanes on the shore move inland instead of failing.
+
+Spacing is 8 chunks. Live on a Coast world: from points every 400 blocks along the coast, the nearest hamlet was 130-380 blocks away. Since every respawn is a random beach within `beachSearchRadius`, everyone now starts near shelter.
+
+**Spawn town** (`wasteline:spawn_town`): one town near the world origin. It uses vanilla's `concentric_rings` placement (as strongholds do) with count 1 and distance 1, so the spot is 4±1.25 chunks from 0,0, snapped to a land biome within 112 blocks, then `search` 64 finds the best site nearby. It was 81-164 blocks from the origin on three seeds.
+
+**Cars in the world**: towns get 2-3 cars, hamlets 0-1, military zones 0-1, parked along road segments (part `CAR`). Each is a real `Car` entity spawned during chunk generation, only by the chunk holding its centre, so it appears once. `carDrivableChance` (0.2) of them have every part and 3-8 L. The rest are wrecks missing 1-3 parts (battery, spark plug, radiator, or wheels) with at most 2 L, and never start as found (`CarRules.found`). Both are decided from the position, so they are stable.
+
+**Starting pistol (TaCZ)**: new starter kits are read from `scarcity/starter_kits_tacz/` only when TaCZ is installed, and replace the plain kits. The default gives 2 rags, an apple, an unloaded **Glock 17** (`tacz:modern_kinetic_gun`, `GunId tacz:glock_17`) and **6 rounds of 9mm** (`tacz:ammo`, `AmmoId tacz:9mm`). Without TaCZ, kits are unchanged.
+
+**TaCZ ids verified** in the TaCZ Renovated 1.1.8 R3-hotfix4 jar (downloaded from the project's GitHub release, SHA-256 matching the release digest). Checked: the default gun pack index and data, and the `GunItemDataAccessor` / `AmmoItemDataAccessor` bytecode. `tacz:glock_17` (9mm), `tacz:m870` (12g), `tacz:ak47` (762x39), `tacz:m4a1` (556x45) all exist. A gun without `GunFireMode` reads as `UNKNOWN`, so every loot gun and the starter pistol now set one (SEMI or AUTO, from the gun's own fire modes). On the dev server, TaCZ loaded with WASTELINE and the compat hooks ("TaCZ found..."), and the TaCZ loot folder raised the loot types from 76 to 85. TaCZ logs warnings about its own gun-smith recipes ("Components not bound yet"); they are TaCZ's, not WASTELINE's.
+
+**GameTests (+3, 110 total)**: hamlet layout (3-6 buildings, nothing built in the sea), cars always sit on a road segment, and found cars (drivable ones run; wrecks never do; most wrecks still have parts to salvage).
+
+
 ## 2026-11-28 — Phase 10 The Coast: the original world (owner chose custom world generation)
 
 **World type "The Coast"** (`wasteline:the_coast`; in Create World → World Type, or `level-type=wasteline:the_coast` in `server.properties`). One long coastline runs east-west through the world centre with the sea to the south and the mainland to the north, so fresh spawns on the coast walk inland. It is vanilla overworld terrain with one change: continentalness comes from `wasteline:coast/continents`, which mixes vanilla's continentalness noise with a new density function type, **`wasteline:coastline`** (Java: `world.Coastline`). That function is -1 inland, 0 on the coast and +1 at sea, across a 512-block band, and the coast wobbles ±160 blocks with two sine waves. The result is clamped at -1.0, because lower values make mushroom islands instead of deep ocean. The rest of the terrain chain (offset, factor, jaggedness, depth, sloped cheese, noise settings) is vanilla's own data, copied and rewired by `tools/worldgen/make_coast_world.sh`. Rerun it after a Minecraft update. Owners can retune the coast in `data/wasteline/worldgen/density_function/coast/continents.json` (coast_z, width, wobble, wavelength). Checked live with `/locate biome`: the nearest ocean is 0 blocks away everywhere south of the coast and 1-3.5 km away deep inland, with a few inland seas; there are no mushroom islands.

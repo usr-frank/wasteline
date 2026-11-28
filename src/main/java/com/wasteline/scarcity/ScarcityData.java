@@ -25,6 +25,7 @@ import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
  *   <li>{@code data/<ns>/wasteline/scarcity/items/*.json} — arrays of {@link LootType}</li>
  *   <li>{@code data/<ns>/wasteline/scarcity/zones/*.json} — arrays of {@link Zone} (tier overrides)</li>
  *   <li>{@code data/<ns>/wasteline/scarcity/starter_kits/*.json} — a {@link StarterKit} each; one is picked at random</li>
+ *   <li>{@code data/<ns>/wasteline/scarcity/starter_kits_tacz/*.json} — kits used instead when TaCZ is installed</li>
  * </ul>
  */
 @EventBusSubscriber(modid = WastelineMod.MOD_ID)
@@ -68,13 +69,15 @@ public final class ScarcityData {
     private static volatile Map<Identifier, LootType> optionalTypes = Map.of();
     private static volatile List<Zone> zones = List.of();
     private static volatile List<StarterKit> starterKits = List.of();
+    private static volatile List<StarterKit> taczStarterKits = List.of();
 
     private ScarcityData() {
     }
 
     public static Map<Identifier, LootType> lootTypes() { return lootTypes; }
     public static List<Zone> zones() { return zones; }
-    public static List<StarterKit> starterKits() { return starterKits; }
+    /** Starter kits; when TaCZ is installed, the kits from {@code starter_kits_tacz/} (with a pistol) replace the plain ones. */
+    public static List<StarterKit> starterKits() { return taczStarterKits.isEmpty() ? starterKits : taczStarterKits; }
 
     /** For GameTests: replace the loot table with known entries. */
     public static void setLootTypesForTest(Map<Identifier, LootType> types) { lootTypes = Map.copyOf(types); }
@@ -100,6 +103,10 @@ public final class ScarcityData {
                 }));
         event.addListener(WastelineMod.id("scarcity_starter_kits"),
                 new Loader<>(StarterKit.CODEC, "wasteline/scarcity/starter_kits", map -> starterKits = List.copyOf(map.values())));
+        // Starter kits with a TaCZ pistol: only read when TaCZ is installed.
+        event.addListener(WastelineMod.id("scarcity_starter_kits_tacz"),
+                new Loader<>(StarterKit.CODEC, "wasteline/scarcity/starter_kits_tacz",
+                        map -> taczStarterKits = List.copyOf(map.values()), com.wasteline.compat.tacz.TaczCompat::present));
     }
 
     /** Keys each loot type by its item id (e.g. wasteline:bandage); repeats of an item get "_2", "_3"... */

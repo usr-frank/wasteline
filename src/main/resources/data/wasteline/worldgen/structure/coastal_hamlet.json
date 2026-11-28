@@ -1,0 +1,11 @@
+{
+  "type": "wasteline:settlement",
+  "layout": "hamlet",
+  "min_buildings": 3,
+  "near_ocean": 128,
+  "search": 32,
+  "biomes": "#wasteline:has_structure/coastal_hamlet",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}

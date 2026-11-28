@@ -17,8 +17,8 @@ public final class SettlementLayout {
     /** Everything a settlement is made of. Sizes are local: x = width (door side), z = depth, y = height. */
     public enum Part {
         HOUSE(9, 6, 7), SHOP(11, 6, 8), CLINIC(11, 6, 9), POLICE(12, 6, 9), BARN(12, 8, 10), WORKSHOP(10, 6, 8),
-        BARRACKS(14, 6, 8), TENT(6, 4, 5), TOWER(5, 11, 5),
-        ROAD(8, 4, 5), WALL(6, 4, 1);
+        BARRACKS(14, 6, 8), TENT(6, 4, 5), TOWER(5, 11, 5), SHED(6, 5, 5),
+        ROAD(8, 4, 5), WALL(6, 4, 1), CAR(3, 2, 5);
 
         public final int width, height, depth;
 
@@ -29,7 +29,7 @@ public final class SettlementLayout {
         }
 
         public boolean isBuilding() {
-            return this != ROAD && this != WALL;
+            return this != ROAD && this != WALL && this != CAR;
         }
     }
 
@@ -106,6 +106,38 @@ public final class SettlementLayout {
                 }
             }
         }
+        addCars(plans, random, 2 + random.nextInt(2));
+        return plans;
+    }
+
+    // ------------------------------------------------------------ coastal hamlets
+
+    /**
+     * A hamlet: a short east-west lane with three to six small buildings (mostly houses, a shed or two,
+     * sometimes a corner shop) and often a car. Meant for the coast, so new survivors find shelter and
+     * basic loot near where they wash up; plots that fall in the sea are simply skipped.
+     */
+    public static List<Plan> hamlet(int cx, int cz, RandomSource random, IntBinaryOperator ground, int seaLevel) {
+        List<Plan> plans = new ArrayList<>();
+        int half = 12 + random.nextInt(9);
+        for (int x = cx - half; x < cx + half; x += Part.ROAD.width) {
+            addRoad(plans, x, cz - 2, Direction.SOUTH, ground, seaLevel);
+        }
+        int buildings = 0, max = 3 + random.nextInt(4);
+        for (int side = -1; side <= 1 && buildings < max; side += 2) {
+            int x = cx - half;
+            while (x < cx + half && buildings < max) {
+                int roll = random.nextInt(100);
+                Part part = roll < 60 ? Part.HOUSE : roll < 85 ? Part.SHED : Part.SHOP;
+                Direction facing = side < 0 ? Direction.NORTH : Direction.SOUTH;
+                int north = side < 0 ? cz - 4 - part.depth : cz + 4;
+                if (tryAdd(plans, part, x, north, facing, ground, seaLevel)) {
+                    buildings++;
+                }
+                x += part.width + 2 + random.nextInt(4);
+            }
+        }
+        addCars(plans, random, random.nextFloat() < 0.7f ? 1 : 0);
         return plans;
     }
 
@@ -166,10 +198,26 @@ public final class SettlementLayout {
         }
         tryAdd(plans, Part.TOWER, minX + 2, maxZ - 2 - Part.TOWER.depth, Direction.SOUTH, ground, seaLevel, MILITARY_SLOPE);
         tryAdd(plans, Part.TOWER, maxX - 1 - Part.TOWER.width, maxZ - 2 - Part.TOWER.depth, Direction.SOUTH, ground, seaLevel, MILITARY_SLOPE);
+        addCars(plans, random, random.nextFloat() < 0.5f ? 1 : 0);
         return plans;
     }
 
     // ------------------------------------------------------------ helpers
+
+    /**
+     * Parks up to {@code count} cars on distinct road segments, along the road. A car's box sits inside its
+     * segment (one block in from the edges), so it never overlaps a building.
+     */
+    static void addCars(List<Plan> plans, RandomSource random, int count) {
+        List<Plan> roads = new ArrayList<>(plans.stream().filter(p -> p.part() == Part.ROAD).toList());
+        for (int i = 0; i < count && !roads.isEmpty(); i++) {
+            Plan road = roads.remove(random.nextInt(roads.size()));
+            BoundingBox b = road.box();
+            // An east-west segment holds a car pointing east-west (EAST box = long on x), and vice versa.
+            Direction facing = road.facing().getAxis() == Direction.Axis.Z ? Direction.EAST : Direction.SOUTH;
+            plans.add(Plan.at(Part.CAR, b.minX() + 1, b.minY(), b.minZ() + 1, facing));
+        }
+    }
 
     private static void addRoad(List<Plan> plans, int west, int north, Direction facing, IntBinaryOperator ground, int seaLevel) {
         Plan probe = Plan.at(Part.ROAD, west, 0, north, facing);

@@ -35,6 +35,9 @@ final class WorldGameTests {
         WastelineGameTests.test("no_towns_in_water_or_on_cliffs", WorldGameTests::badSites);
         WastelineGameTests.test("military_zone_layout", WorldGameTests::militaryLayout);
         WastelineGameTests.test("buildings_have_loot_point_furniture", WorldGameTests::buildingFurniture);
+        WastelineGameTests.test("coastal_hamlet_layout", WorldGameTests::hamletLayout);
+        WastelineGameTests.test("cars_park_on_roads", WorldGameTests::carsOnRoads);
+        WastelineGameTests.test("found_cars_drivable_or_wrecked", WorldGameTests::foundCars);
     }
 
     private static void coastline(GameTestHelper h) {
@@ -57,7 +60,7 @@ final class WorldGameTests {
                 .get(ResourceKey.create(Registries.NOISE_SETTINGS, WastelineMod.id("coast"))).isPresent(), "noise settings");
         h.assertTrue(access.lookupOrThrow(Registries.DENSITY_FUNCTION)
                 .get(ResourceKey.create(Registries.DENSITY_FUNCTION, WastelineMod.id("coast/continents"))).isPresent(), "continents");
-        for (String s : List.of("town", "military_zone")) {
+        for (String s : List.of("town", "military_zone", "coastal_hamlet", "spawn_town")) {
             h.assertTrue(access.lookupOrThrow(Registries.STRUCTURE)
                     .get(ResourceKey.create(Registries.STRUCTURE, WastelineMod.id(s))).isPresent(), "structure " + s);
         }
@@ -119,6 +122,51 @@ final class WorldGameTests {
         int gateZ = 17; // the south wall row
         h.assertTrue(plans.stream().noneMatch(p -> p.part() == Part.WALL && p.box().minZ() == gateZ
                 && p.box().minX() <= 0 && p.box().maxX() >= 0), "a gate in the middle of the south wall");
+        h.succeed();
+    }
+
+    private static void hamletLayout(GameTestHelper h) {
+        for (long seed = 0; seed < 20; seed++) {
+            List<Plan> plans = SettlementLayout.hamlet(0, 0, RandomSource.create(seed), (x, z) -> 66, SEA);
+            long buildings = plans.stream().filter(p -> p.part().isBuilding()).count();
+            h.assertTrue(buildings >= 3 && buildings <= 6, "a hamlet has 3-6 buildings (" + buildings + ")");
+            h.assertTrue(count(plans, Part.ROAD) >= 3, "a hamlet has a lane");
+            h.assertTrue(count(plans, Part.CLINIC) == 0 && count(plans, Part.POLICE) == 0, "no clinic or police in a hamlet");
+            noOverlaps(h, plans);
+        }
+        // On the shore: plots in the sea (south half) are skipped, the inland ones are built.
+        List<Plan> shore = SettlementLayout.hamlet(0, 0, RandomSource.create(3), (x, z) -> z > 2 ? SEA : 66, SEA);
+        h.assertTrue(shore.stream().filter(p -> p.part().isBuilding()).allMatch(p -> p.box().maxZ() < 0), "nothing is built in the sea");
+        h.succeed();
+    }
+
+    private static void carsOnRoads(GameTestHelper h) {
+        for (long seed = 0; seed < 20; seed++) {
+            List<Plan> plans = SettlementLayout.town(0, 0, RandomSource.create(seed), (x, z) -> 70, SEA);
+            long cars = count(plans, Part.CAR);
+            h.assertTrue(cars >= 2 && cars <= 3, "a town has 2-3 cars (" + cars + ")");
+            for (Plan car : plans) {
+                if (car.part() != Part.CAR) continue;
+                h.assertTrue(plans.stream().anyMatch(r -> r.part() == Part.ROAD && r.box().minX() <= car.box().minX()
+                        && r.box().maxX() >= car.box().maxX() && r.box().minZ() <= car.box().minZ() && r.box().maxZ() >= car.box().maxZ()
+                        && r.box().minY() == car.box().minY()), "every car sits on a road segment");
+            }
+        }
+        h.succeed();
+    }
+
+    private static void foundCars(GameTestHelper h) {
+        int wrecksWithParts = 0;
+        for (long seed = 0; seed < 200; seed++) {
+            var drivable = com.wasteline.vehicle.CarRules.found(true, RandomSource.create(seed));
+            h.assertTrue(com.wasteline.vehicle.CarRules.ready(com.wasteline.vehicle.CarRules.Parts.of(drivable.parts()), drivable.fuel())
+                    && com.wasteline.vehicle.CarRules.Parts.of(drivable.parts()).radiator(), "a drivable car has every part and fuel");
+            var wreck = com.wasteline.vehicle.CarRules.found(false, RandomSource.create(seed));
+            h.assertFalse(com.wasteline.vehicle.CarRules.Parts.of(wreck.parts()).canDrive(), "a wreck never runs as found");
+            h.assertTrue(wreck.fuel() <= 2f, "a wreck has at most 2 L");
+            if (!wreck.parts().isEmpty()) wrecksWithParts++;
+        }
+        h.assertTrue(wrecksWithParts > 150, "most wrecks still hold some parts to salvage");
         h.succeed();
     }
 

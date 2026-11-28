@@ -1,6 +1,10 @@
 package com.wasteline.world;
 
+import com.wasteline.config.WastelineConfig;
+import com.wasteline.registry.WastelineEntities;
 import com.wasteline.registry.WastelineWorldgen;
+import com.wasteline.vehicle.Car;
+import com.wasteline.vehicle.CarRules;
 import com.wasteline.world.SettlementLayout.Part;
 import com.wasteline.world.SettlementLayout.Plan;
 
@@ -8,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -73,6 +78,7 @@ public class SettlementPiece extends StructurePiece {
             case WALL -> wall(level, chunkBB);
             case TENT -> tent(level, chunkBB);
             case TOWER -> tower(level, chunkBB);
+            case CAR -> car(level, chunkBB);
             default -> building(level, chunkBB);
         }
     }
@@ -114,6 +120,7 @@ public class SettlementPiece extends StructurePiece {
             case BARN -> { wall = Blocks.SPRUCE_PLANKS.defaultBlockState(); floor = Blocks.COARSE_DIRT.defaultBlockState(); roof = Blocks.DARK_OAK_PLANKS.defaultBlockState(); }
             case WORKSHOP -> { wall = Blocks.COBBLESTONE.defaultBlockState(); floor = Blocks.STONE.defaultBlockState(); roof = Blocks.GRAY_CONCRETE.defaultBlockState(); }
             case BARRACKS -> { wall = Blocks.STONE_BRICKS.defaultBlockState(); floor = Blocks.POLISHED_ANDESITE.defaultBlockState(); roof = Blocks.GREEN_CONCRETE.defaultBlockState(); }
+            case SHED -> { wall = Blocks.STRIPPED_SPRUCE_WOOD.defaultBlockState(); floor = Blocks.COARSE_DIRT.defaultBlockState(); roof = Blocks.SPRUCE_PLANKS.defaultBlockState(); }
             default -> {
                 float n = noise(0, 0, 0);
                 wall = n < 0.4f ? Blocks.BRICKS.defaultBlockState() : n < 0.7f ? Blocks.WHITE_TERRACOTTA.defaultBlockState()
@@ -205,6 +212,10 @@ public class SettlementPiece extends StructurePiece {
                 placeBlock(level, Blocks.TARGET.defaultBlockState(), w - 2, 1, 1, bb);
                 placeBlock(level, chest(), w - 2, 1, back, bb);
             }
+            case SHED -> {
+                placeBlock(level, chest(), 1, 1, back, bb);
+                placeBlock(level, Blocks.GRINDSTONE.defaultBlockState(), w - 2, 1, back, bb);
+            }
             default -> {
             }
         }
@@ -258,6 +269,31 @@ public class SettlementPiece extends StructurePiece {
         }
         generateBox(level, bb, 0, 10, 0, 4, 10, 4, Blocks.SPRUCE_SLAB.defaultBlockState(), Blocks.SPRUCE_SLAB.defaultBlockState(), false);
         placeBlock(level, Blocks.TARGET.defaultBlockState(), 1, 9, 1, bb);
+    }
+
+    // ------------------------------------------------------------ cars
+
+    /**
+     * Parks a car (an entity) on the road. Only the chunk holding the car's centre spawns it, so it appears
+     * once. Most are wrecks; {@code carDrivableChance} of them run. Both are decided by the piece's position.
+     */
+    private void car(WorldGenLevel level, BoundingBox bb) {
+        BlockPos center = new BlockPos(boundingBox.getCenter().getX(), boundingBox.minY() + 1, boundingBox.getCenter().getZ());
+        if (!bb.isInside(center)) {
+            return;
+        }
+        Car car = WastelineEntities.CAR.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
+        if (car == null) {
+            return;
+        }
+        boolean alongX = boundingBox.getXSpan() > boundingBox.getZSpan();
+        float yaw = (alongX ? -90f : 0f) + (noise(1, 1, 1) < 0.5f ? 180f : 0f) + (noise(2, 2, 2) - 0.5f) * 20f;
+        double x = (boundingBox.minX() + boundingBox.maxX() + 1) / 2.0, z = (boundingBox.minZ() + boundingBox.maxZ() + 1) / 2.0;
+        car.snapTo(x, center.getY(), z, yaw, 0f);
+        boolean drivable = noise(3, 3, 3) < WastelineConfig.CAR_DRIVABLE_CHANCE.get();
+        RandomSource parts = RandomSource.create(BlockPos.asLong(center.getX(), center.getY(), center.getZ()));
+        car.stock(CarRules.found(drivable, parts));
+        level.addFreshEntity(car);
     }
 
     /** For tests: the block this piece's local position maps to. */

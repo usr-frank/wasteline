@@ -74,4 +74,41 @@ public final class CarRules {
     public static float fuelUsed(double blocksMoved, double perBlock) {
         return (float) (blocksMoved * perBlock);
     }
+
+    /** How a car is found in the world: its parts and litres of fuel. */
+    public record Found(List<ItemStack> parts, float fuel) {
+    }
+
+    /**
+     * A car found in a town or on a road. A drivable one has every part and a few litres; a wreck is missing
+     * one to three things (battery, spark plug, radiator, or some wheels) and has at most a litre or two.
+     */
+    public static Found found(boolean drivable, net.minecraft.util.RandomSource random) {
+        boolean battery = true, plug = true, radiator = true;
+        int wheels = 4;
+        float fuel;
+        if (drivable) {
+            fuel = 3f + random.nextFloat() * 5f;
+        } else {
+            fuel = random.nextFloat() * 2f;
+            int missing = 1 + random.nextInt(3);
+            for (int i = 0; i < missing; i++) {
+                switch (random.nextInt(4)) {
+                    case 0 -> battery = false;
+                    case 1 -> plug = false;
+                    case 2 -> radiator = false;
+                    default -> wheels = Math.max(0, wheels - 1 - random.nextInt(2));
+                }
+            }
+            if (battery && plug && wheels >= 4) {
+                battery = false; // a wreck never starts as it is
+            }
+        }
+        List<ItemStack> parts = new java.util.ArrayList<>();
+        if (battery) parts.add(new ItemStack(WastelineItems.CAR_BATTERY.get()));
+        if (plug) parts.add(new ItemStack(WastelineItems.SPARK_PLUG.get()));
+        if (radiator) parts.add(new ItemStack(WastelineItems.RADIATOR.get()));
+        if (wheels > 0) parts.add(new ItemStack(WastelineItems.CAR_WHEEL.get(), wheels));
+        return new Found(parts, fuel);
+    }
 }
