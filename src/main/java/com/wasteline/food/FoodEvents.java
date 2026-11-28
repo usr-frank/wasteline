@@ -11,11 +11,13 @@ import com.wasteline.config.WastelineConfig;
 import com.wasteline.medical.MedicalEvents;
 import com.wasteline.medical.MedicalRules;
 import com.wasteline.registry.WastelineAttachments;
+import com.wasteline.registry.WastelineDataMaps;
 import com.wasteline.registry.WastelineItems;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -32,6 +34,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /** Food decay in the inventory, smoked (dried) food, chlorine tablets and drinking from rivers. */
@@ -66,6 +69,47 @@ public final class FoodEvents {
         if (event.getEntity().containerMenu instanceof SmokerMenu && FoodDecay.perishable(out) != null) {
             out.set(WastelineItems.FOOD_STATE.get(), FoodState.made(FoodState.Kind.DRIED, event.getEntity().level().getGameTime()));
         }
+    }
+
+    /** Rotten food can't be eaten by accident: you have to sneak to eat it. */
+    @SubscribeEvent
+    static void onStartEating(LivingEntityUseItemEvent.Start event) {
+        if (event.getEntity() instanceof Player player && FoodDecay.isRotten(event.getItem()) && !player.isShiftKeyDown()
+                && !player.isCreative()) {
+            event.setCanceled(true);
+            if (player instanceof ServerPlayer sp) {
+                sp.sendSystemMessage(Component.translatable("message.wasteline.food_is_rotten"), true);
+            }
+        }
+    }
+
+    /** Sneak and use a water bucket to drink it (river water: unsafe). The bucket is emptied. */
+    @SubscribeEvent
+    static void onUseBucket(PlayerInteractEvent.RightClickItem event) {
+        Player player = event.getEntity();
+        if (!event.getItemStack().is(Items.WATER_BUCKET) || !player.isShiftKeyDown() || player.isCreative() || player.isSpectator()) {
+            return;
+        }
+        event.setCanceled(true);
+        event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+        if (player instanceof ServerPlayer sp) {
+            drinkBucket(sp, event.getHand());
+        }
+    }
+
+    /** Drinks the water bucket in {@code hand}: water and stomach volume, a cholera risk, an empty bucket back. */
+    public static void drinkBucket(ServerPlayer sp, net.minecraft.world.InteractionHand hand) {
+        float water = WastelineConfig.BUCKET_DRINK_WATER.get().floatValue();
+        BodyState body = sp.getData(WastelineAttachments.BODY);
+        if (com.wasteline.body.FoodRules.consume(body, BodyEvents.params(), new WastelineDataMaps.Nutrition(0f, water, water))) {
+            com.wasteline.body.FoodRules.vomitEffects(sp);
+        }
+        MedicalRules.expose(sp.getData(WastelineAttachments.MEDICAL), MedicalEvents.params(),
+                WastelineMod.id("cholera"), WastelineConfig.SOURCE_CHOLERA_CHANCE.get(), sp.getRandom());
+        sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.GENERIC_DRINK, SoundSource.PLAYERS, 1f, 0.9f);
+        sp.setItemInHand(hand, net.minecraft.world.item.ItemUtils.createFilledResult(
+                sp.getItemInHand(hand), sp, new ItemStack(Items.BUCKET)));
+        sp.syncData(WastelineAttachments.BODY);
     }
 
     /** Chlorine tablets purify the water bottle held in the other hand. */

@@ -37,8 +37,18 @@ public final class ItemTooltips {
         if (type != null) {
             tip.add(Component.translatable("tooltip.wasteline.blood_type", type.label()).withStyle(ChatFormatting.RED));
         }
-        if (stack.typeHolder().getData(WastelineDataMaps.MEDICAL_USE) != null) {
+        var medical = stack.typeHolder().getData(WastelineDataMaps.MEDICAL_USE);
+        if (medical != null) {
+            if (medical.dressing().isPresent()) {
+                tip.add(Component.translatable("tooltip.wasteline.stops_bleeding").withStyle(ChatFormatting.GRAY));
+            }
             tip.add(Component.translatable("tooltip.wasteline.medical_hint").withStyle(ChatFormatting.GRAY));
+        }
+        if (com.wasteline.gear.QuickWear.slotFor(stack) != null) {
+            tip.add(Component.translatable("tooltip.wasteline.right_click_wear").withStyle(ChatFormatting.GRAY));
+        }
+        if (com.wasteline.vehicle.CarRules.isPart(stack)) {
+            tip.add(Component.translatable("tooltip.wasteline.car_part").withStyle(ChatFormatting.GRAY));
         }
 
         WastelineDataMaps.Clothing clothing = stack.typeHolder().getData(WastelineDataMaps.CLOTHING);

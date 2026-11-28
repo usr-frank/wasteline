@@ -57,7 +57,7 @@ public final class ScarcityEvents {
     public static ScarcityEngine.Budget budgetFromConfig() {
         return new ScarcityEngine.Budget(WastelineConfig.SPAWN_ATTEMPTS_PER_TICK.get(),
                 WastelineConfig.CLEANUP_CHECKS_PER_TICK.get(), WastelineConfig.MAX_SPAWNS_PER_RESTOCK.get(),
-                WastelineConfig.EXCLUSION_RADIUS.get());
+                WastelineConfig.EXCLUSION_RADIUS.get(), WastelineConfig.LOOT_MULTIPLIER.get());
     }
 
     @SubscribeEvent

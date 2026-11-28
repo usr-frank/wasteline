@@ -277,10 +277,68 @@ public class Car extends Entity {
             }
             return InteractionResult.SUCCESS;
         }
+        if (CarRules.isPart(held)) {
+            if (player instanceof ServerPlayer sp) {
+                install(sp, held);
+            }
+            return InteractionResult.SUCCESS;
+        }
         if (!level().isClientSide()) {
+            if (!ready() && player instanceof ServerPlayer sp) {
+                sp.sendSystemMessage(status(), true); // tell the driver why it won't start
+            }
             return player.startRiding(this) ? InteractionResult.SUCCESS : InteractionResult.PASS;
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /** Right-click with a part: fits as many as the car needs (four wheels at most) and says what's left. */
+    public void install(ServerPlayer player, ItemStack held) {
+        Component partName = held.getHoverName();
+        int room = CarRules.room(CarRules.Parts.of(contents()), held);
+        if (room <= 0) {
+            player.sendSystemMessage(Component.translatable("message.wasteline.car_has_part", held.getHoverName()), true);
+            return;
+        }
+        int moving = Math.min(room, held.getCount());
+        ItemStack add = held.copyWithCount(moving);
+        for (int i = 0; i < PART_SLOTS && !add.isEmpty(); i++) {
+            ItemStack slot = parts.getItem(i);
+            if (slot.isEmpty()) {
+                parts.setItem(i, add);
+                add = ItemStack.EMPTY;
+            } else if (ItemStack.isSameItemSameComponents(slot, add) && slot.getCount() < slot.getMaxStackSize()) {
+                int n = Math.min(add.getCount(), slot.getMaxStackSize() - slot.getCount());
+                slot.grow(n);
+                add.shrink(n);
+                parts.setChanged();
+            }
+        }
+        int fitted = moving - add.getCount();
+        if (fitted <= 0) {
+            player.sendSystemMessage(Component.translatable("message.wasteline.car_compartment_full"), true);
+            return;
+        }
+        if (!player.isCreative()) {
+            held.shrink(fitted);
+        }
+        level().playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.NEUTRAL, 0.8f, 1.2f);
+        player.sendSystemMessage(Component.translatable("message.wasteline.car_part_fitted", partName)
+                .append(" ").append(status()), true);
+    }
+
+    /** "Ready to drive", or what the car still needs. */
+    public Component status() {
+        java.util.List<String> missing = CarRules.missing(CarRules.Parts.of(contents()), fuel());
+        if (missing.isEmpty()) {
+            return Component.translatable("message.wasteline.car_ready");
+        }
+        net.minecraft.network.chat.MutableComponent list = Component.empty();
+        for (int i = 0; i < missing.size(); i++) {
+            if (i > 0) list.append(", ");
+            list.append(Component.translatable(missing.get(i)));
+        }
+        return Component.translatable("message.wasteline.car_needs", list);
     }
 
     /** The parts compartment: a one-row chest whose fitted parts are bolted in. */

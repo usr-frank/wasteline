@@ -110,6 +110,9 @@ public final class WastelineConfig {
     public static final ModConfigSpec.DoubleValue ENERGY_PER_NUTRITION = BUILDER
             .comment("For foods not in the wasteline:nutrition data map: energy per point of vanilla nutrition.")
             .defineInRange("energyPerNutrition", 150.0, 0.0, 10000.0);
+    public static final ModConfigSpec.DoubleValue WATER_PER_NUTRITION = BUILDER
+            .comment("For foods not in the wasteline:nutrition data map: water per point of vanilla nutrition (food is partly water).")
+            .defineInRange("waterPerNutrition", 25.0, 0.0, 10000.0);
     public static final ModConfigSpec.DoubleValue VOLUME_PER_NUTRITION = BUILDER
             .comment("For foods not in the wasteline:nutrition data map: stomach volume (ml) per point of vanilla nutrition.")
             .defineInRange("volumePerNutrition", 60.0, 0.0, 10000.0);
@@ -272,6 +275,9 @@ public final class WastelineConfig {
     public static final ModConfigSpec.IntValue FIRE_RADIUS = BUILDER
             .comment("How far (blocks) a fire, campfire, lava or lit furnace warms you.")
             .defineInRange("fireRadius", 4, 0, 8);
+    public static final ModConfigSpec.DoubleValue TORCH_WARMTH = BUILDER
+            .comment("A torch or lantern, placed nearby or held, warms you this share of a fire (0.35 = about 7 degrees).")
+            .defineInRange("torchWarmth", 0.35, 0.0, 1.0);
     public static final ModConfigSpec.DoubleValue WATER_DROP = BUILDER
             .comment("Degrees lost while swimming.")
             .defineInRange("waterDrop", 10.0, 0.0, 100.0);
@@ -345,6 +351,9 @@ public final class WastelineConfig {
     public static final ModConfigSpec.DoubleValue SOURCE_DRINK_WATER = BUILDER
             .comment("Water gained per sip straight from a river or pond (sneak and use an empty hand on water).")
             .defineInRange("sourceDrinkWater", 250.0, 0.0, 10000.0);
+    public static final ModConfigSpec.DoubleValue BUCKET_DRINK_WATER = BUILDER
+            .comment("Water from drinking a whole water bucket (sneak and use it). Unboiled: same cholera risk as a river.")
+            .defineInRange("bucketDrinkWater", 800.0, 0.0, 10000.0);
     public static final ModConfigSpec.DoubleValue SOURCE_CHOLERA_CHANCE = BUILDER
             .comment("Chance of cholera per sip straight from a river or pond.")
             .defineInRange("sourceCholeraChance", 0.1, 0.0, 1.0);
@@ -360,6 +369,10 @@ public final class WastelineConfig {
     public static final ModConfigSpec.IntValue EXCLUSION_RADIUS = BUILDER
             .comment("Loot never spawns within this many blocks of a player.")
             .defineInRange("exclusionRadius", 48, 0, 512);
+    public static final ModConfigSpec.DoubleValue LOOT_MULTIPLIER = BUILDER
+            .comment("Multiplies every loot type's nominal and minimum counts (the JSON values are tuned for a small map;",
+                    "raise this for big maps or many players).")
+            .defineInRange("lootMultiplier", 3.0, 0.1, 100.0);
     public static final ModConfigSpec.IntValue SPAWN_ATTEMPTS_PER_TICK = BUILDER
             .comment("Spawn point checks per server tick (spreads the work; raise to restock faster).")
             .defineInRange("spawnAttemptsPerTick", 8, 0, 1000);
@@ -387,6 +400,13 @@ public final class WastelineConfig {
 
     // ------------------------------------------------------------ infected and wildlife
     static { BUILDER.comment("Infected senses, spawning and wildlife. Per-type stats are in the wasteline:infected_stats data map.").push("infected"); }
+
+    public static final ModConfigSpec.IntValue INFECTED_BODY_SECONDS = BUILDER
+            .comment("How long a dead infected's body stays on the ground.")
+            .defineInRange("infectedBodySeconds", 300, 1, 3600);
+    public static final ModConfigSpec.DoubleValue INFECTED_LOOT_CHANCE = BUILDER
+            .comment("Chance a killed infected drops one item fitting its kind (police gear, military kit, medical, town loot).")
+            .defineInRange("infectedLootChance", 0.35, 0.0, 1.0);
 
     public static final ModConfigSpec.DoubleValue SIGHT_RANGE = BUILDER
             .comment("How far (blocks) infected see a standing survivor in daylight (times the type's sight multiplier).")

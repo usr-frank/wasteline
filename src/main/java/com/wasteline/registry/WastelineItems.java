@@ -150,10 +150,10 @@ public final class WastelineItems {
     public static final DeferredItem<Item> CHLORINE_TABLETS = medical("chlorine_tablets", 8, 1f, ItemUseAnimation.NONE, SoundEvents.GENERIC_DRINK);
 
     // ----------------------------------------------------------- medical
-    public static final DeferredItem<Item> RAG = medical("rag", 16, 3f, ItemUseAnimation.NONE, SoundEvents.ARMOR_EQUIP_LEATHER);
-    public static final DeferredItem<Item> BANDAGE = medical("bandage", 8, 2f, ItemUseAnimation.NONE, SoundEvents.ARMOR_EQUIP_LEATHER);
-    public static final DeferredItem<Item> DISINFECTANT_SPRAY = medical("disinfectant_spray", 4, 1.5f, ItemUseAnimation.NONE, SoundEvents.GENERIC_DRINK);
-    public static final DeferredItem<Item> SPLINT = medical("splint", 4, 4f, ItemUseAnimation.NONE, SoundEvents.ARMOR_EQUIP_LEATHER);
+    public static final DeferredItem<Item> RAG = medical("rag", 16, 1.5f, ItemUseAnimation.BRUSH, SoundEvents.ARMOR_EQUIP_LEATHER);
+    public static final DeferredItem<Item> BANDAGE = medical("bandage", 8, 1.5f, ItemUseAnimation.BRUSH, SoundEvents.ARMOR_EQUIP_LEATHER);
+    public static final DeferredItem<Item> DISINFECTANT_SPRAY = medical("disinfectant_spray", 4, 1.5f, ItemUseAnimation.BRUSH, SoundEvents.GENERIC_DRINK);
+    public static final DeferredItem<Item> SPLINT = medical("splint", 4, 3f, ItemUseAnimation.BRUSH, SoundEvents.ARMOR_EQUIP_LEATHER);
     public static final DeferredItem<Item> MORPHINE = medical("morphine_autoinjector", 4, 1f, ItemUseAnimation.BOW, SoundEvents.ARMOR_EQUIP_LEATHER);
     public static final DeferredItem<Item> EPINEPHRINE = medical("epinephrine_autoinjector", 4, 1f, ItemUseAnimation.BOW, SoundEvents.ARMOR_EQUIP_LEATHER);
     public static final DeferredItem<Item> TETRACYCLINE = medical("tetracycline_pills", 8, 1f, ItemUseAnimation.EAT, SoundEvents.GENERIC_EAT);

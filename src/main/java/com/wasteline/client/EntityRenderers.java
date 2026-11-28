@@ -51,6 +51,15 @@ public final class EntityRenderers {
         public Identifier getTextureLocation(ZombieRenderState state) {
             return texture;
         }
+
+        // A body lying on the ground isn't tinted red the whole time it stays (only while dying).
+        @Override
+        public void extractRenderState(net.minecraft.world.entity.monster.zombie.Zombie entity, ZombieRenderState state, float partialTicks) {
+            super.extractRenderState(entity, state, partialTicks);
+            if (entity.deathTime > 20) {
+                state.hasRedOverlay = false;
+            }
+        }
     }
 
     static final class BrownBearRenderer extends PolarBearRenderer {

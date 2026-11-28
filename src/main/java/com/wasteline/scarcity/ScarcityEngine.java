@@ -39,7 +39,12 @@ public final class ScarcityEngine {
         void discard(UUID entity, BlockPos pos);
     }
 
-    public record Budget(int spawnAttempts, int cleanupChecks, int maxSpawnsPerRestock, int exclusionRadius) {
+    /** Per-tick limits; {@code lootMultiplier} scales every loot type's nominal and minimum counts. */
+    public record Budget(int spawnAttempts, int cleanupChecks, int maxSpawnsPerRestock, int exclusionRadius,
+                         double lootMultiplier) {
+        public int scaled(int count) {
+            return (int) Math.ceil(count * lootMultiplier);
+        }
     }
 
     /** What one tick did, for status and tests. */
@@ -102,14 +107,15 @@ public final class ScarcityEngine {
             Identifier id = ids.get(ledger.typeCursor);
             LootType t = types.get(id);
             int count = ledger.count(id);
-            boolean due = count < t.min()
-                    || (count < t.nominal() && now - ledger.lastRestock(id) >= t.restockSeconds() * 20L);
+            int nominal = budget.scaled(t.nominal());
+            boolean due = count < budget.scaled(t.min())
+                    || (count < nominal && now - ledger.lastRestock(id) >= t.restockSeconds() * 20L);
             if (!due) {
                 ledger.typeCursor++;
                 typesTried++;
                 continue;
             }
-            int want = Math.min(budget.maxSpawnsPerRestock(), t.nominal() - count);
+            int want = Math.min(budget.maxSpawnsPerRestock(), nominal - count);
             int done = 0;
             while (done < want && attempts < budget.spawnAttempts()) {
                 attempts++;
@@ -129,7 +135,7 @@ public final class ScarcityEngine {
                     spawned++;
                 }
             }
-            if (done >= want || ledger.count(id) >= t.nominal()) {
+            if (done >= want || ledger.count(id) >= nominal) {
                 ledger.setLastRestock(id, now);
             }
             // Always move on (round-robin), so a type with no free spot can never starve the others.

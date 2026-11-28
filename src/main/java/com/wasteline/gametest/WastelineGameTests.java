@@ -44,6 +44,7 @@ public final class WastelineGameTests {
         VehicleGameTests.registerAll();
         NavigationGameTests.registerAll();
         WorldGameTests.registerAll();
+        PlaytestFixGameTests.registerAll();
     }
 
     private WastelineGameTests() {

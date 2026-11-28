@@ -84,7 +84,7 @@ final class ScarcityGameTests {
         return p;
     }
 
-    private static final ScarcityEngine.Budget BUDGET = new ScarcityEngine.Budget(8, 64, 4, 48);
+    private static final ScarcityEngine.Budget BUDGET = new ScarcityEngine.Budget(8, 64, 4, 48, 1.0);
 
     private static void run(FakeWorld w, LootLedger ledger, SpawnPoints p, Map<Identifier, LootType> types, int ticks) {
         for (int i = 0; i < ticks; i++) {

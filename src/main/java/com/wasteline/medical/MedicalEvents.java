@@ -108,6 +108,9 @@ public final class MedicalEvents {
         if (second) {
             spreadContagion(player, m, mp);
         }
+        if (second) {
+            announceNewDiseases(player, m);
+        }
         if (player.tickCount % 10 == 0) {
             applyFracture(player, m, mp);
         }
@@ -233,6 +236,32 @@ public final class MedicalEvents {
         }
     }
 
+    /** Diseases each survivor knew about at the last check, to name a new one when it starts. */
+    private static final java.util.Map<java.util.UUID, java.util.Set<net.minecraft.resources.Identifier>> KNOWN =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    @SubscribeEvent
+    static void onLogout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
+        KNOWN.remove(event.getEntity().getUUID());
+    }
+
+    /** "You feel sick: Food poisoning" the first second a disease is active, whatever caused it. */
+    static void announceNewDiseases(ServerPlayer player, MedicalState m) {
+        java.util.Set<net.minecraft.resources.Identifier> now = new java.util.HashSet<>();
+        m.diseases().forEach(d -> now.add(d.id()));
+        java.util.Set<net.minecraft.resources.Identifier> before = KNOWN.put(player.getUUID(), now);
+        if (before == null) {
+            return; // first check after login: don't announce old diseases
+        }
+        for (net.minecraft.resources.Identifier id : now) {
+            if (!before.contains(id)) {
+                player.sendSystemMessage(Component.translatable("message.wasteline.caught_disease",
+                        Component.translatable("disease." + id.getNamespace() + "." + id.getPath()))
+                        .withStyle(net.minecraft.ChatFormatting.RED));
+            }
+        }
+    }
+
     /** Using a medical item on another survivor treats them instead of you. */
     @SubscribeEvent
     static void onUseOnPlayer(PlayerInteractEvent.EntityInteract event) {
@@ -280,7 +309,8 @@ public final class MedicalEvents {
         MedicalRules.UseResult result = MedicalRules.applyUse(use, m, body, BodyEvents.params(), mp, hasIvKit, bagType);
         switch (result) {
             case NOTHING_TO_TREAT -> {
-                medic.sendSystemMessage(Component.translatable("message.wasteline.nothing_to_treat"));
+                medic.sendSystemMessage(Component.translatable(use.dressing().isPresent()
+                        ? "message.wasteline.not_bleeding" : "message.wasteline.nothing_to_treat"), true);
                 return false;
             }
             case NEEDS_IV_KIT -> {

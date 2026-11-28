@@ -55,7 +55,7 @@ public final class FoodRules {
         }
         return new Nutrition(
                 (float) (food.nutrition() * WastelineConfig.ENERGY_PER_NUTRITION.get()),
-                0f,
+                (float) (food.nutrition() * WastelineConfig.WATER_PER_NUTRITION.get()),
                 (float) (food.nutrition() * WastelineConfig.VOLUME_PER_NUTRITION.get()));
     }
 

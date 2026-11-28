@@ -42,6 +42,32 @@ public final class CarRules {
     private CarRules() {
     }
 
+    /** Whether an item is a car part (battery, spark plug, radiator, wheel). */
+    public static boolean isPart(ItemStack s) {
+        return s.is(WastelineItems.CAR_BATTERY.get()) || s.is(WastelineItems.SPARK_PLUG.get())
+                || s.is(WastelineItems.RADIATOR.get()) || s.is(WastelineItems.CAR_WHEEL.get());
+    }
+
+    /** How many more of this part the car can take (0 if it is full or this isn't a part). */
+    public static int room(Parts p, ItemStack part) {
+        if (part.is(WastelineItems.CAR_BATTERY.get())) return p.battery() ? 0 : 1;
+        if (part.is(WastelineItems.SPARK_PLUG.get())) return p.sparkPlug() ? 0 : 1;
+        if (part.is(WastelineItems.RADIATOR.get())) return p.radiator() ? 0 : 1;
+        if (part.is(WastelineItems.CAR_WHEEL.get())) return Math.max(0, 4 - p.wheels());
+        return 0;
+    }
+
+    /** Translation keys of what the car still lacks, most important first ("fuel" included). */
+    public static List<String> missing(Parts p, float fuel) {
+        List<String> out = new java.util.ArrayList<>();
+        if (!p.battery()) out.add("item.wasteline.car_battery");
+        if (!p.sparkPlug()) out.add("item.wasteline.spark_plug");
+        if (p.wheels() < 4) out.add("item.wasteline.car_wheel");
+        if (!p.radiator()) out.add("item.wasteline.radiator");
+        if (fuel <= 0f) out.add("hud.wasteline.fuel");
+        return out;
+    }
+
     public static boolean ready(Parts parts, float fuel) {
         return parts.canDrive() && fuel > 0f;
     }

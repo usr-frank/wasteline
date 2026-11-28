@@ -97,7 +97,7 @@ public final class InfectedEvents {
     static void spawnInfectedNear(ServerLevel level, ServerPlayer player) {
         int tier = Math.clamp(ScarcityEvents.tierAt(level, player.blockPosition()), 1, 4);
         int cap = capFor(tier);
-        int near = level.getEntitiesOfClass(Infected.class, new AABB(player.blockPosition()).inflate(64)).size();
+        int near = level.getEntitiesOfClass(Infected.class, new AABB(player.blockPosition()).inflate(64), Infected::isAlive).size();
         if (near >= cap) {
             return;
         }

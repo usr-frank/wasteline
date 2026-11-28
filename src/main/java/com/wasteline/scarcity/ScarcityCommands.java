@@ -74,8 +74,9 @@ public final class ScarcityCommands {
         c.getSource().sendSuccess(() -> Component.literal("Scarcity Engine: " + types.size() + " loot types, "
                 + ledger.total() + " items on the ground, " + SpawnPoints.get(level).size() + " spawn points "
                 + SpawnPoints.get(level).countsByUsage() + "; last tick: " + r), false);
+        ScarcityEngine.Budget b = ScarcityEvents.budgetFromConfig();
         types.forEach((id, t) -> c.getSource().sendSuccess(() -> Component.literal("  " + id + ": "
-                + ledger.count(id) + "/" + t.nominal() + " (min " + t.min() + ")"), false));
+                + ledger.count(id) + "/" + b.scaled(t.nominal()) + " (min " + b.scaled(t.min()) + ")"), false));
         return types.size();
     }
 

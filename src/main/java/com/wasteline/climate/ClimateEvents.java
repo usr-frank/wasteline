@@ -2,6 +2,7 @@ package com.wasteline.climate;
 
 import java.util.List;
 
+import com.wasteline.config.WastelineConfig;
 import com.wasteline.WastelineMod;
 import com.wasteline.body.BodyState;
 import com.wasteline.gear.ItemCondition;
@@ -74,7 +75,9 @@ public final class ClimateEvents {
         }
 
         if (player.tickCount % 40 == 0) {
-            s.setFireNearness(fireNearness(player.level(), player.blockPosition(), p.fireRadius()));
+            float held = isTorch(player.getMainHandItem()) || isTorch(player.getOffhandItem())
+                    ? WastelineConfig.TORCH_WARMTH.get().floatValue() * 0.8f : 0f;
+            s.setFireNearness(Math.max(held, fireNearness(player.level(), player.blockPosition(), p.fireRadius())));
         }
         if (player.tickCount % 20 != 0) {
             return;
@@ -105,32 +108,46 @@ public final class ClimateEvents {
     }
 
     /** 0 to 1: how close the nearest heat source is (fire, lit campfire or furnace, lava). */
-    static float fireNearness(ServerLevel level, BlockPos center, int radius) {
+    public static float fireNearness(ServerLevel level, BlockPos center, int radius) {
         if (radius <= 0) {
             return 0f;
         }
-        double best = Double.MAX_VALUE;
+        double best = 0.0;
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dy = -2; dy <= 2; dy++) {
                 for (int dz = -radius; dz <= radius; dz++) {
                     m.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
-                    if (isHeatSource(level.getBlockState(m))) {
-                        best = Math.min(best, Math.sqrt(dx * dx + dy * dy + dz * dz));
+                    float weight = heatWeight(level.getBlockState(m));
+                    if (weight > 0f) {
+                        double near = weight * Math.max(0.0, 1.0 - Math.sqrt(dx * dx + dy * dy + dz * dz) / (radius + 1.0));
+                        best = Math.max(best, near);
                     }
                 }
             }
         }
-        return best == Double.MAX_VALUE ? 0f : (float) Math.max(0.0, 1.0 - best / (radius + 1.0));
+        return (float) best;
     }
 
-    private static boolean isHeatSource(BlockState state) {
+    /** How strongly a block warms: 1 for fire, lava and lit campfires or furnaces; torches and lanterns a little. */
+    private static float heatWeight(BlockState state) {
         if (state.is(BlockTags.FIRE) || state.is(Blocks.LAVA) || state.is(Blocks.MAGMA_BLOCK)) {
-            return true;
+            return 1f;
         }
         boolean litBlock = state.is(BlockTags.CAMPFIRES) || state.is(Blocks.FURNACE)
                 || state.is(Blocks.SMOKER) || state.is(Blocks.BLAST_FURNACE);
-        return litBlock && state.hasProperty(BlockStateProperties.LIT) && state.getValue(BlockStateProperties.LIT);
+        if (litBlock && state.hasProperty(BlockStateProperties.LIT) && state.getValue(BlockStateProperties.LIT)) {
+            return 1f;
+        }
+        boolean torch = state.is(Blocks.TORCH) || state.is(Blocks.WALL_TORCH) || state.is(Blocks.SOUL_TORCH)
+                || state.is(Blocks.SOUL_WALL_TORCH) || state.is(Blocks.LANTERN) || state.is(Blocks.SOUL_LANTERN);
+        return torch ? WastelineConfig.TORCH_WARMTH.get().floatValue() : 0f;
+    }
+
+    /** Torches and lanterns (placed or held) give a little warmth. */
+    public static boolean isTorch(net.minecraft.world.item.ItemStack s) {
+        return s.is(net.minecraft.world.item.Items.TORCH) || s.is(net.minecraft.world.item.Items.SOUL_TORCH)
+                || s.is(net.minecraft.world.item.Items.LANTERN) || s.is(net.minecraft.world.item.Items.SOUL_LANTERN);
     }
 
     /** Hits wear down one worn piece of clothing. */

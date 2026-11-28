@@ -69,6 +69,32 @@ public class Infected extends Zombie {
     @Override public void setBaby(boolean baby) { }
     @Override public boolean canBreakDoors() { return false; }
 
+    // ------------------------------------------------------------ bodies and loot
+
+    /** The body stays on the ground for {@code infectedBodySeconds} instead of vanishing after a second. */
+    @Override
+    protected void tickDeath() {
+        deathTime++;
+        int keep = Math.max(20, com.wasteline.config.WastelineConfig.INFECTED_BODY_SECONDS.get() * 20);
+        if (deathTime >= keep && !level().isClientSide() && !isRemoved()) {
+            level().broadcastEntityEvent(this, (byte) 60);
+            remove(RemovalReason.KILLED);
+        }
+    }
+
+    /** Sometimes carries something that fits who they were: police gear, military kit, medical supplies... */
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, net.minecraft.world.damagesource.DamageSource source, boolean killedByPlayer) {
+        super.dropCustomDeathLoot(level, source, killedByPlayer);
+        if (getRandom().nextDouble() >= com.wasteline.config.WastelineConfig.INFECTED_LOOT_CHANCE.get()) {
+            return;
+        }
+        ItemStack loot = InfectedLoot.roll(kind, getRandom());
+        if (!loot.isEmpty()) {
+            spawnAtLocation(level, loot);
+        }
+    }
+
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
