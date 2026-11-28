@@ -9,6 +9,8 @@ import com.wasteline.body.BodyRules;
 import com.wasteline.body.BodyState;
 import com.wasteline.body.FoodRules;
 import com.wasteline.body.StaminaRules;
+import com.wasteline.lifecycle.LogoutBodies;
+import com.wasteline.lifecycle.LogoutBodyLedger;
 import com.wasteline.registry.WastelineAttachments;
 import com.wasteline.registry.WastelineDataMaps.Nutrition;
 
@@ -22,6 +24,8 @@ import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.food.FoodData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -51,6 +55,7 @@ final class BodyGameTests {
         WastelineGameTests.test("body_state_survives_save", BodyGameTests::bodyStateSurvivesSave);
         WastelineGameTests.test("bleeding_out_kills", BodyGameTests::bleedingOutKills);
         WastelineGameTests.test("starvation_kills_at_zero_health", BodyGameTests::starvationKills);
+        WastelineGameTests.test("killing_logout_body_marks_owner", BodyGameTests::killingLogoutBodyMarksOwner);
     }
 
     // ------------------------------------------------------------- helpers
@@ -280,6 +285,25 @@ final class BodyGameTests {
             s.setBlood(p.bloodDeathThreshold() - 1f);
             BodyRules.tick(player, s, p);
             helper.assertTrue(player.isDeadOrDying(), "blood below the threshold must kill");
+            helper.succeed();
+        } finally {
+            remove(player);
+        }
+    }
+
+    private static void killingLogoutBodyMarksOwner(GameTestHelper helper) {
+        ServerPlayer player = survivor(helper);
+        try {
+            Entity body = LogoutBodies.spawnBody(player, 15);
+            helper.assertTrue(body != null && body.getType() == EntityType.MANNEQUIN, "a mannequin body must spawn");
+            helper.assertTrue(body.hasData(WastelineAttachments.LOGOUT_BODY)
+                    && body.getData(WastelineAttachments.LOGOUT_BODY).owner().equals(player.getUUID()),
+                    "the body must be tagged with its owner");
+            helper.assertTrue(body.position().distanceTo(player.position()) < 0.01, "the body stands where the player was");
+            body.kill(helper.getLevel());
+            LogoutBodyLedger ledger = LogoutBodyLedger.get(helper.getLevel().getServer());
+            helper.assertTrue(ledger.takeKilled(player.getUUID()), "killing the body marks the owner as killed while away");
+            helper.assertTrue(ledger.takeBody(player.getUUID()) == null, "a killed body is no longer tracked");
             helper.succeed();
         } finally {
             remove(player);

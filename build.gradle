@@ -38,6 +38,20 @@ neoForge {
         server {
             server()
             programArgument '--nogui'
+            // Own folder so a dev client can run at the same time. Needs online-mode=false
+            // in run-server/server.properties for the offline dev clients to join.
+            gameDirectory = project.file('run-server')
+        }
+
+        // Dev clients that join the local dedicated server directly (two-player tests).
+        clientJoin {
+            client()
+            programArguments.addAll '--quickPlayMultiplayer', '127.0.0.1:25565'
+        }
+        clientJoin2 {
+            client()
+            gameDirectory = project.file('run-client2')
+            programArguments.addAll '--quickPlayMultiplayer', '127.0.0.1:25565', '--username', 'Survivor2'
         }
 
         // Launches a GameTest server, runs every registered test, then exits.

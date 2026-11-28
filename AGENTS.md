@@ -4,9 +4,11 @@ Read this file, `docs/DECISIONS.md` and the current phase in `docs/ROADMAP.md` b
 
 ## Current phase
 
-**Phase 0 — Setup: complete (2026-11-27).** Next: Phase 1 — Body stats and HUD.
+**Phase 1 — Body stats and HUD: complete (2026-11-27).** Next: Phase 2 — Medical and disease.
 
-Note: in 26.1 the server config is written to `run/config/wasteline-server.toml` (not `world/serverconfig/`).
+Phase 0 (setup) complete 2026-11-27.
+
+Note: in 26.1 the server config is written to `<game dir>/config/wasteline-server.toml` (not `world/serverconfig/`).
 
 ## Stack (pinned in `gradle.properties`; never change versions inside a feature task)
 
@@ -31,7 +33,9 @@ Set `JAVA_HOME` to a JDK 25 first (locally: `C:\Program Files\Eclipse Adoptium\j
 - `./gradlew compileJava` — after every file change
 - `./gradlew build` — full build, jar in `build/libs/`
 - `./gradlew runGameTestServer` — runs all GameTests, exits non-zero on failure. Run before every commit.
-- `./gradlew runServer` / `./gradlew runClient` — manual testing (accept the EULA in `runs/server/eula.txt` once)
+- `./gradlew runServer` — dedicated server in `run-server/` (offline mode, 127.0.0.1 only; EULA accepted by the owner)
+- `./gradlew runClientJoin` / `runClientJoin2` — dev clients "Dev" and "Survivor2" that join that server directly (two-player tests)
+- `./gradlew runClient` — plain dev client (singleplayer), game dir `run/`
 
 ## Rules
 
@@ -52,19 +56,27 @@ Set `JAVA_HOME` to a JDK 25 first (locally: `C:\Program Files\Eclipse Adoptium\j
 ```
 src/main/java/com/wasteline/
   WastelineMod.java     entry point
-  config/               server config spec
-  gametest/             GameTest functions (instances in data/wasteline/test_instance/)
-  client/               client-only code (never loaded on servers)
-  (added per phase: registry/ body/ disease/ climate/ gear/ food/ scarcity/ infected/
-   base/ hazard/ vehicle/ lifecycle/ network/ compat/)
-src/main/resources/data/wasteline/
-  structure/            GameTest structures (.nbt)
-  test_environment/     GameTest environments
-  test_instance/        GameTest instances
+  config/               server config spec (all gameplay numbers)
+  registry/             attachments (body, logout_body), data maps (nutrition, item_weight)
+  body/                 BodyState (attachment), BodyParams (config snapshot), BodyRules
+                        (metabolism, shock, death), FoodRules, StaminaRules, BodyEvents (wiring)
+  lifecycle/            CoastalSpawn, LifecycleEvents (drops, bed spawn, respawn),
+                        LogoutBodies + LogoutBodyLedger (logout body)
+  gametest/             GameTests, registered in code
+  client/               client-only code: WastelineClient, BodyHud (never loaded on servers)
+  (added per phase: disease/ climate/ gear/ food/ scarcity/ infected/ base/ hazard/
+   vehicle/ network/ compat/)
+src/main/resources/data/
+  wasteline/data_maps/item/   nutrition.json, item_weight.json (server owners can override)
+  wasteline/damage_type/      blood_loss, killed_while_away
+  wasteline/tags/damage_type/ no_body_effect (damage that costs no blood/shock)
+  minecraft/tags/damage_type/ our damage types added to the bypass_* tags
+  wasteline/structure/        GameTest structures (.nbt)
 ```
 
 ## Adding a GameTest
 
-1. Add a `Consumer<GameTestHelper>` to `WastelineGameTests` (or a per-module class registered the same way) via the `TEST_FUNCTION` deferred register.
-2. Add `data/wasteline/test_instance/<name>.json` pointing at the function, an environment and a structure.
-3. Call `helper.succeed()` on success; use `helper.assert*` / `helper.fail(...)` otherwise.
+1. Write a `static void name(GameTestHelper helper)` in a test class under `gametest/` and register it with `WastelineGameTests.test("name", Class::name)` (see `BodyGameTests.registerAll()`). The test instance (shared empty structure and environment) is created in code.
+2. Prefer pure rule methods (`BodyRules.metabolize`, `StaminaRules.applyTick`, `FoodRules.consume`) with `BodyEvents.params()`; derive expected values from params, not literals.
+3. When a real player is needed, use `BodyGameTests.survivor(helper)` and always `remove(player)` in `finally` (it avoids leaving a logout body).
+4. Call `helper.succeed()` on success; use `helper.assertTrue/assertFalse` otherwise.

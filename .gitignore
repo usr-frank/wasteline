@@ -26,3 +26,5 @@ Thumbs.db
 
 # Local Claude settings
 .claude/settings.local.json
+run-server/
+run-client2/

@@ -68,8 +68,8 @@ public final class LogoutBodies {
         spawnBody(player, seconds);
     }
 
-    /** Spawns the body. Package-visible for GameTests. */
-    static Entity spawnBody(ServerPlayer player, int seconds) {
+    /** Spawns the body. Public for GameTests. */
+    public static Entity spawnBody(ServerPlayer player, int seconds) {
         ServerLevel level = player.level();
         CompoundTag tag = new CompoundTag();
         tag.putString("id", "minecraft:mannequin");

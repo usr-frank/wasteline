@@ -213,9 +213,9 @@ Goal: the vanilla hunger bar is gone; the player lives by Blood, Shock, Energy a
 - Item weights; max stamina drops 1.75 per kg above 6 kg.
 - Lifecycle: death drops everything and respawns a fresh survivor at a random coastal point; beds do not set spawn; on logout the body stays in the world for 15 seconds.
 
-* [ ] Stats survive a server restart
-* [ ] HUD matches server values within 1 second
-* [ ] GameTests: drain rates, regeneration, death at 0 Health, stamina weight penalty
+* [x] Stats survive a server restart
+* [x] HUD matches server values within 1 second
+* [x] GameTests: drain rates, regeneration, death at 0 Health, stamina weight penalty
 
 ### Phase 2 — Medical and disease (L)
 
