@@ -86,6 +86,22 @@ public final class WastelineItems {
     public static final DeferredItem<Item> DUCT_TAPE = kit("duct_tape", 6);
     public static final DeferredItem<Item> WHETSTONE = kit("whetstone", 16);
     public static final DeferredItem<Item> WEAPON_CLEANING_KIT = kit("weapon_cleaning_kit", 10);
+    // ----------------------------------------------------------- base building (kits place the stage-0 block)
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> FENCE_KIT = ITEMS.registerItem("fence_kit",
+            p -> new net.minecraft.world.item.BlockItem(WastelineBlocks.FENCE.get(), p), p -> p.stacksTo(4));
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> GATE_KIT = ITEMS.registerItem("gate_kit",
+            p -> new net.minecraft.world.item.BlockItem(WastelineBlocks.GATE.get(), p), p -> p.stacksTo(4));
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> FLAGPOLE_KIT = ITEMS.registerItem("flagpole_kit",
+            p -> new net.minecraft.world.item.BlockItem(WastelineBlocks.FLAGPOLE.get(), p), p -> p.stacksTo(1));
+    public static final DeferredItem<Item> HAMMER = ITEMS.registerSimpleItem("hammer", p -> p.stacksTo(1).durability(128));
+    public static final DeferredItem<Item> NAILS = ITEMS.registerSimpleItem("nails", p -> p.stacksTo(64));
+    public static final DeferredItem<Item> FLAG = ITEMS.registerSimpleItem("flag", p -> p.stacksTo(1));
+    public static final DeferredItem<Item> COMBINATION_LOCK = ITEMS.registerSimpleItem("combination_lock", p -> p.stacksTo(1));
+    public static final DeferredItem<Item> CODE_LOCK = ITEMS.registerSimpleItem("code_lock", p -> p.stacksTo(1));
+    // Raid tools: hold use while looking at a base part (sledgehammer) or a locked gate (hacksaw).
+    public static final DeferredItem<Item> SLEDGEHAMMER = raidTool("sledgehammer", 20, 6f);
+    public static final DeferredItem<Item> HACKSAW = raidTool("hacksaw", 8, 10f);
+
     // ----------------------------------------------------------- water
     public static final DeferredItem<Item> CHLORINE_TABLETS = medical("chlorine_tablets", 8, 1f, ItemUseAnimation.NONE, SoundEvents.GENERIC_DRINK);
 
@@ -112,6 +128,13 @@ public final class WastelineItems {
             .build());
 
     private WastelineItems() {
+    }
+
+    /** A raid tool: wears down with each successful use, takes a while. */
+    private static DeferredItem<Item> raidTool(String name, int uses, float seconds) {
+        return ITEMS.registerSimpleItem(name, p -> p.stacksTo(1).durability(uses).component(DataComponents.CONSUMABLE,
+                Consumable.builder().consumeSeconds(seconds).animation(ItemUseAnimation.BOW)
+                        .sound(SoundEvents.ARMOR_EQUIP_CHAIN).hasConsumeParticles(false).build()));
     }
 
     /** Clothing worn in a vanilla armor slot. Gives no armor; warmth comes from the wasteline:clothing data map. */

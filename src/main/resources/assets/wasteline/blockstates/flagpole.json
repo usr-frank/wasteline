@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "raised=false": { "model": "wasteline:block/flagpole" },
+    "raised=true": { "model": "wasteline:block/flagpole_raised" }
+  }
+}

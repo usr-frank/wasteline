@@ -283,8 +283,8 @@ Goal: infected hunt by sight and sound, and can be evaded.
 
 - Fence and watchtower kits built in stages; gates with combination locks and battery code locks; flagpole territory that refreshes decay; storage lifetime; raid tools and an optional raid schedule.
 
-* [ ] An unmaintained base decays after the configured time
-* [ ] Code lock freezes for 30 seconds after 3 wrong codes
+* [x] An unmaintained base decays after the configured time
+* [x] Code lock freezes for 30 seconds after 3 wrong codes
 
 ### Phase 8 — Fallout (M)
 

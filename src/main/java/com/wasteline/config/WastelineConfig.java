@@ -472,6 +472,43 @@ public final class WastelineConfig {
 
     static { BUILDER.pop(); }
 
+    // ------------------------------------------------------------ base building
+    static { BUILDER.comment("Base building, locks, flag territory, decay and raiding.").push("base"); }
+
+    public static final ModConfigSpec.IntValue PLANKS_PER_STAGE = BUILDER
+            .comment("Planks used per build stage of a fence or gate.")
+            .defineInRange("planksPerStage", 4, 0, 64);
+    public static final ModConfigSpec.IntValue NAILS_PER_STAGE = BUILDER
+            .comment("Nails used per build stage.")
+            .defineInRange("nailsPerStage", 6, 0, 64);
+    public static final ModConfigSpec.IntValue LOCK_MAX_ATTEMPTS = BUILDER
+            .comment("Wrong codes in a row before a code lock freezes.")
+            .defineInRange("lockMaxAttempts", 3, 1, 100);
+    public static final ModConfigSpec.IntValue LOCK_FREEZE_SECONDS = BUILDER
+            .comment("How long a code lock stays frozen after too many wrong codes.")
+            .defineInRange("lockFreezeSeconds", 30, 0, 86400);
+    public static final ModConfigSpec.IntValue TERRITORY_RADIUS = BUILDER
+            .comment("A raised flag protects base parts and storage within this many blocks from decay.")
+            .defineInRange("territoryRadius", 48, 1, 512);
+    public static final ModConfigSpec.IntValue FLAG_REFRESH_SECONDS = BUILDER
+            .comment("A flag protects its territory for this long after it was last raised (default 5 days).")
+            .defineInRange("flagRefreshSeconds", 432000, 60, 100000000);
+    public static final ModConfigSpec.IntValue BASE_PART_LIFETIME_SECONDS = BUILDER
+            .comment("Fences, gates and flagpoles outside a protected territory decay after this long untouched (default 3 days).")
+            .defineInRange("basePartLifetimeSeconds", 259200, 60, 100000000);
+    public static final ModConfigSpec.IntValue STORAGE_LIFETIME_SECONDS = BUILDER
+            .comment("Chests and barrels placed by players, outside a protected territory, vanish (with their contents)",
+                    "after this long without being opened (default 3 days). 0 = storage never decays.")
+            .defineInRange("storageLifetimeSeconds", 259200, 0, 100000000);
+    public static final ModConfigSpec.IntValue DECAY_CHECKS_PER_TICK = BUILDER
+            .defineInRange("decayChecksPerTick", 16, 1, 10000);
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> RAID_WINDOWS = BUILDER
+            .comment("When raid tools work, in server local time, as \"DAY HH-HH\" (DAY = MON..SUN or ALL).",
+                    "Empty = raiding is always allowed.")
+            .defineListAllowEmpty("raidWindows", List.of(), () -> "ALL 18-23", o -> o instanceof String);
+
+    static { BUILDER.pop(); }
+
     public static final ModConfigSpec SERVER_SPEC = BUILDER.build();
 
     private WastelineConfig() {

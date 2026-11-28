@@ -7,6 +7,7 @@ import com.wasteline.compat.tacz.TaczCompat;
 import com.wasteline.config.WastelineConfig;
 import com.wasteline.gametest.WastelineGameTests;
 import com.wasteline.registry.WastelineAttachments;
+import com.wasteline.registry.WastelineBlocks;
 import com.wasteline.registry.WastelineEntities;
 import com.wasteline.registry.WastelineItems;
 
@@ -28,6 +29,7 @@ public final class WastelineMod {
     public WastelineMod(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.SERVER, WastelineConfig.SERVER_SPEC);
         WastelineAttachments.register(modEventBus);
+        WastelineBlocks.register(modEventBus);
         WastelineItems.register(modEventBus);
         WastelineEntities.register(modEventBus);
         WastelineGameTests.register(modEventBus);

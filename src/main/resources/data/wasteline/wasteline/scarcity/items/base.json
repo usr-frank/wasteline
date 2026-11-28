@@ -1,0 +1,12 @@
+[
+  { "item": { "id": "wasteline:nails", "count": 1 }, "nominal": 25, "min": 10, "lifetime_seconds": 3600, "restock_seconds": 900, "usage": ["industrial", "farm", "town"], "tiers": [1, 2, 3, 4], "quantity_min": 6, "quantity_max": 24 },
+  { "item": { "id": "wasteline:hammer" }, "nominal": 8, "min": 3, "lifetime_seconds": 3600, "restock_seconds": 1200, "usage": ["industrial", "town"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:fence_kit" }, "nominal": 10, "min": 4, "lifetime_seconds": 3600, "restock_seconds": 1200, "usage": ["industrial", "farm"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:gate_kit" }, "nominal": 6, "min": 2, "lifetime_seconds": 3600, "restock_seconds": 1800, "usage": ["industrial", "farm"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:flagpole_kit" }, "nominal": 3, "min": 1, "lifetime_seconds": 5400, "restock_seconds": 3600, "usage": ["industrial"], "tiers": [2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:flag" }, "nominal": 4, "min": 1, "lifetime_seconds": 5400, "restock_seconds": 3600, "usage": ["town", "police", "military"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:combination_lock" }, "nominal": 6, "min": 2, "lifetime_seconds": 3600, "restock_seconds": 1800, "usage": ["town", "industrial"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:code_lock" }, "nominal": 3, "min": 1, "lifetime_seconds": 5400, "restock_seconds": 3600, "usage": ["police", "military"], "tiers": [3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:sledgehammer" }, "nominal": 3, "min": 1, "lifetime_seconds": 3600, "restock_seconds": 3600, "usage": ["industrial"], "tiers": [2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:hacksaw" }, "nominal": 3, "min": 1, "lifetime_seconds": 3600, "restock_seconds": 3600, "usage": ["industrial"], "tiers": [2, 3, 4], "quantity_min": 1, "quantity_max": 1 }
+]

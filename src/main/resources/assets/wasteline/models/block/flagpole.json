@@ -1,0 +1,11 @@
+{
+  "textures": {
+    "particle": "wasteline:block/flagpole",
+    "planks": "wasteline:block/flagpole",
+    "post": "wasteline:block/flagpole",
+    "pole": "wasteline:block/flagpole"
+  },
+  "elements": [
+    { "from": [7, 0, 7], "to": [9, 16, 9], "faces": { "north": { "texture": "#pole" }, "south": { "texture": "#pole" }, "east": { "texture": "#pole" }, "west": { "texture": "#pole" }, "up": { "texture": "#pole" }, "down": { "texture": "#pole" } } }
+  ]
+}

@@ -39,6 +39,7 @@ public final class WastelineGameTests {
         ScarcityGameTests.registerAll();
         InfectedGameTests.registerAll();
         GunfireGameTests.registerAll();
+        BaseGameTests.registerAll();
     }
 
     private WastelineGameTests() {

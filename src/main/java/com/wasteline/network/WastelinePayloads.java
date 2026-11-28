@@ -5,6 +5,8 @@ import com.wasteline.food.FoodEvents;
 import com.wasteline.gear.Backpacks;
 
 import io.netty.buffer.ByteBuf;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
@@ -34,6 +36,24 @@ public final class WastelinePayloads {
         @Override public Type<DrinkFromSource> type() { return TYPE; }
     }
 
+    /** Server to client: open the lock screen for a gate (set a new code, or enter one). */
+    public record OpenLockScreen(BlockPos pos, boolean set, int digits) implements CustomPacketPayload {
+        public static final Type<OpenLockScreen> TYPE = new Type<>(WastelineMod.id("open_lock_screen"));
+        public static final StreamCodec<ByteBuf, OpenLockScreen> STREAM_CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, OpenLockScreen::pos, ByteBufCodecs.BOOL, OpenLockScreen::set,
+                ByteBufCodecs.VAR_INT, OpenLockScreen::digits, OpenLockScreen::new);
+        @Override public Type<OpenLockScreen> type() { return TYPE; }
+    }
+
+    /** Client to server: a code typed into the lock screen. The server re-checks everything. */
+    public record LockCode(BlockPos pos, String code, boolean set, boolean remove) implements CustomPacketPayload {
+        public static final Type<LockCode> TYPE = new Type<>(WastelineMod.id("lock_code"));
+        public static final StreamCodec<ByteBuf, LockCode> STREAM_CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, LockCode::pos, ByteBufCodecs.stringUtf8(8), LockCode::code,
+                ByteBufCodecs.BOOL, LockCode::set, ByteBufCodecs.BOOL, LockCode::remove, LockCode::new);
+        @Override public Type<LockCode> type() { return TYPE; }
+    }
+
     private WastelinePayloads() {
     }
 
@@ -50,5 +70,12 @@ public final class WastelinePayloads {
                 FoodEvents.drinkFromSource(player);
             }
         });
+        registrar.playToServer(LockCode.TYPE, LockCode.STREAM_CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player) {
+                com.wasteline.base.BaseEvents.onLockCode(player, payload);
+            }
+        });
+        // Handled on the client (see client.ClientPayloads), so the server never loads screen classes.
+        registrar.playToClient(OpenLockScreen.TYPE, OpenLockScreen.STREAM_CODEC);
     }
 }

@@ -4,9 +4,9 @@ Read this file, `docs/DECISIONS.md` and the current phase in `docs/ROADMAP.md` b
 
 ## Current phase
 
-**Phase 6 — Gunfire: built (2026-11-28); one criterion awaits an owner playtest with TaCZ installed.** Next: Phase 7 — Holdfast (base building). Phase 5 ended the public-alpha milestone.
+**Phase 7 — Holdfast: complete (2026-11-28).** Next: Phase 8 — Fallout (gas zones, dynamic events). Phase 6 (gunfire) is built; one criterion awaits an owner playtest with TaCZ installed.
 
-Phase 0 (setup) and Phase 1 (body stats, HUD) complete 2026-11-27. Phase 2 (medical) complete 2026-11-28. Phase 3 (climate, clothing) complete 2026-11-28. Phase 4 (Scarcity Engine) complete 2026-11-28. Phase 5 (infected) complete 2026-11-28.
+Phase 0 (setup) and Phase 1 (body stats, HUD) complete 2026-11-27. Phase 2 (medical) complete 2026-11-28. Phase 3 (climate, clothing) complete 2026-11-28. Phase 4 (Scarcity Engine) complete 2026-11-28. Phase 5 (infected) complete 2026-11-28. Phase 6 (gunfire) built 2026-11-28.
 
 Note: in 26.1 the server config is written to `<game dir>/config/wasteline-server.toml` (not `world/serverconfig/`).
 
@@ -59,7 +59,7 @@ Set `JAVA_HOME` to a JDK 25 first (locally: `C:\Program Files\Eclipse Adoptium\j
 src/main/java/com/wasteline/
   WastelineMod.java     entry point
   config/               server config spec (all gameplay numbers)
-  registry/             attachments (body, medical, logout_body), items + creative tab,
+  registry/             blocks (WastelineBlocks), entities (WastelineEntities), attachments (body, medical, logout_body), items + creative tab,
                         data maps (nutrition, item_weight, medical_use, disease_exposure)
   body/                 BodyState (attachment), BodyParams (config snapshot), BodyRules
                         (metabolism, shock, death), FoodRules, StaminaRules, BodyEvents (wiring)
@@ -73,6 +73,8 @@ src/main/java/com/wasteline/
   scarcity/             ScarcityData (JSON reload listeners), SpawnPoints + LootLedger (SavedData),
                         ScarcityEngine (pure per-tick work), ScarcityEvents (world adapter, discovery), ScarcityCommands
   compat/tacz/          TaczCompat (runtime event bridge, no compile dependency), Gunfire (noise, wear, jams)
+  base/                 BasePartBlock (fence), GateBlock + GateBlockEntity (lock), FlagpoleBlock, BaseLedger
+                        (decay SavedData), LockRules (pure: codes, raid windows), BaseEvents
   network/              WastelinePayloads (client-to-server requests carry no data)
   medical/              MedicalState (attachment), Disease (datapack registry), MedicalRules (pure),
                         MedicalEvents (wiring), BloodType, MedicalParams
