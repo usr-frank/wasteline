@@ -1,0 +1,145 @@
+package com.wasteline.client;
+
+import com.wasteline.WastelineMod;
+import com.wasteline.body.BodyState;
+import com.wasteline.config.WastelineConfig;
+import com.wasteline.registry.WastelineAttachments;
+
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+
+/**
+ * WASTELINE's HUD. Replaces vanilla hearts and hunger with DayZ-style status
+ * badges: no numbers, just a colour level and trend arrows, plus a stamina bar.
+ * Draws only what the server synced; computes nothing that affects gameplay.
+ */
+@EventBusSubscriber(modid = WastelineMod.MOD_ID, value = Dist.CLIENT)
+public final class BodyHud {
+    /** Two badges per side, side by side across the 182-px hotbar width. */
+    private static final int BADGE_W = 89;
+    private static final int BADGE_H = 11;
+
+    /** Badge colours from healthy to critical (ARGB). */
+    private static final int[] LEVEL_COLORS = {0xFFE8E8E8, 0xFFF2D24B, 0xFFF0962E, 0xFFE0402C, 0xFFB01010};
+    private static final int BADGE_BG = 0x90101010;
+
+    private BodyHud() {
+    }
+
+    @SubscribeEvent
+    static void registerLayers(RegisterGuiLayersEvent event) {
+        event.replaceLayer(VanillaGuiLayers.PLAYER_HEALTH, (g, d) -> { });
+        event.replaceLayer(VanillaGuiLayers.FOOD_LEVEL, (g, d) -> { });
+        // Armor would overlap the Blood badge; armor value stays visible in the inventory.
+        event.replaceLayer(VanillaGuiLayers.ARMOR_LEVEL, (g, d) -> { });
+        event.registerBelowAll(WastelineMod.id("low_blood"), BodyHud::renderLowBlood);
+        event.registerAbove(VanillaGuiLayers.HOTBAR, WastelineMod.id("status"), BodyHud::renderStatus);
+        event.registerAboveAll(WastelineMod.id("unconscious"), BodyHud::renderUnconscious);
+    }
+
+    private static LocalPlayer survivor() {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer p = mc.player;
+        if (p == null || mc.options.hideGui || p.isCreative() || p.isSpectator()) {
+            return null;
+        }
+        return p;
+    }
+
+    private static void renderStatus(GuiGraphicsExtractor g, DeltaTracker delta) {
+        LocalPlayer p = survivor();
+        if (p == null) {
+            return;
+        }
+        BodyState s = p.getData(WastelineAttachments.BODY);
+        if (!s.isInitialized()) {
+            return;
+        }
+        Font font = Minecraft.getInstance().font;
+        int left = g.guiWidth() / 2 - 91;
+        int right = g.guiWidth() / 2 + 91;
+        int y = g.guiHeight() - 41;
+
+        float maxBlood = WastelineConfig.MAX_BLOOD.get().floatValue();
+        float deathBlood = WastelineConfig.BLOOD_DEATH_THRESHOLD.get().floatValue();
+        float health = p.getHealth() / Math.max(1f, p.getMaxHealth());
+        float blood = (s.blood() - deathBlood) / Math.max(1f, maxBlood - deathBlood);
+        float energy = s.energy() / WastelineConfig.MAX_ENERGY.get().floatValue();
+        float water = s.water() / WastelineConfig.MAX_WATER.get().floatValue();
+
+        int upper = y - BADGE_H - 1;
+        badge(g, font, left, y, "hud.wasteline.health", health, arrows(s.healthRate(), 0.005f, 0.1f, 1f));
+        badge(g, font, left, upper, "hud.wasteline.blood", blood, arrows(s.bloodRate(), 0.1f, 5f, 50f));
+        badge(g, font, right - BADGE_W, y, "hud.wasteline.energy", energy, arrows(s.energyRate(), 0.05f, 1.5f, 10f));
+        badge(g, font, right - BADGE_W, upper, "hud.wasteline.water", water, arrows(s.waterRate(), 0.05f, 1.5f, 10f));
+
+        // Stamina: shown only while not full, like a breath bar. The dark part is lost to weight.
+        float fullMax = WastelineConfig.MAX_STAMINA.get().floatValue();
+        if (s.stamina() < s.maxStamina() - 0.01f || s.maxStamina() < fullMax) {
+            int barY = upper - 4;
+            int width = 182;
+            int capW = Math.round(width * Math.min(1f, s.maxStamina() / fullMax));
+            int curW = Math.round(width * Math.min(1f, s.stamina() / fullMax));
+            g.fill(left, barY, left + width, barY + 2, 0xA0300000);
+            g.fill(left, barY, left + capW, barY + 2, 0xA0202020);
+            g.fill(left, barY, left + curW, barY + 2, s.isExhausted() ? 0xFFE0402C : 0xFFE8E8E8);
+        }
+    }
+
+    private static void badge(GuiGraphicsExtractor g, Font font, int x, int y, String key, float fraction, String arrows) {
+        int level = fraction >= 0.8f ? 0 : fraction >= 0.6f ? 1 : fraction >= 0.4f ? 2 : fraction >= 0.2f ? 3 : 4;
+        int color = LEVEL_COLORS[level];
+        if (level == 4 && (System.currentTimeMillis() / 400) % 2 == 0) {
+            color = 0xFF600000; // critical: blink
+        }
+        g.fill(x, y, x + BADGE_W, y + BADGE_H, BADGE_BG);
+        g.fill(x, y, x + 3, y + BADGE_H, color);
+        g.text(font, Component.translatable(key), x + 5, y + 2, color, false);
+        if (!arrows.isEmpty()) {
+            g.text(font, arrows, x + BADGE_W - font.width(arrows) - 2, y + 2, color, false);
+        }
+    }
+
+    /** DayZ-style trend: up to three arrows by how fast a stat changes. */
+    private static String arrows(float rate, float one, float two, float three) {
+        float r = Math.abs(rate);
+        int n = r >= three ? 3 : r >= two ? 2 : r >= one ? 1 : 0;
+        return (rate >= 0 ? "↑" : "↓").repeat(n);
+    }
+
+    private static void renderLowBlood(GuiGraphicsExtractor g, DeltaTracker delta) {
+        LocalPlayer p = survivor();
+        if (p == null) {
+            return;
+        }
+        BodyState s = p.getData(WastelineAttachments.BODY);
+        float maxBlood = WastelineConfig.MAX_BLOOD.get().floatValue();
+        float deathBlood = WastelineConfig.BLOOD_DEATH_THRESHOLD.get().floatValue();
+        float lost = 1f - (s.blood() - deathBlood) / Math.max(1f, maxBlood - deathBlood);
+        if (!s.isInitialized() || lost <= 0.2f) {
+            return;
+        }
+        int alpha = Math.round(Math.min(1f, (lost - 0.2f) / 0.8f) * 150f);
+        g.fill(0, 0, g.guiWidth(), g.guiHeight(), (alpha << 24) | 0x5A5A5A);
+    }
+
+    private static void renderUnconscious(GuiGraphicsExtractor g, DeltaTracker delta) {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer p = mc.player;
+        if (p == null || !p.getData(WastelineAttachments.BODY).isUnconscious()) {
+            return;
+        }
+        g.fill(0, 0, g.guiWidth(), g.guiHeight(), 0xFF000000);
+        g.centeredText(mc.font, Component.translatable("hud.wasteline.unconscious"),
+                g.guiWidth() / 2, g.guiHeight() / 2 - 4, 0xFF8A8A8A);
+    }
+}

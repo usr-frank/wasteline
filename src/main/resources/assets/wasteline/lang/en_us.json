@@ -2,6 +2,11 @@
   "death.attack.wasteline.blood_loss": "%1$s bled out",
   "death.attack.wasteline.blood_loss.player": "%1$s bled out while fighting %2$s",
   "message.wasteline.vomit": "You threw up. Your stomach was too full.",
+  "hud.wasteline.health": "Health",
+  "hud.wasteline.blood": "Blood",
+  "hud.wasteline.energy": "Food",
+  "hud.wasteline.water": "Water",
+  "hud.wasteline.unconscious": "You are unconscious",
 
   "wasteline.configuration.title": "WASTELINE Settings",
   "wasteline.configuration.section.wasteline.server.toml": "Server Settings",
