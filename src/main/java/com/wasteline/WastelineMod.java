@@ -6,6 +6,7 @@ import com.mojang.logging.LogUtils;
 import com.wasteline.config.WastelineConfig;
 import com.wasteline.gametest.WastelineGameTests;
 import com.wasteline.registry.WastelineAttachments;
+import com.wasteline.registry.WastelineItems;
 
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
@@ -25,6 +26,7 @@ public final class WastelineMod {
     public WastelineMod(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.SERVER, WastelineConfig.SERVER_SPEC);
         WastelineAttachments.register(modEventBus);
+        WastelineItems.register(modEventBus);
         WastelineGameTests.register(modEventBus);
         LOGGER.info("WASTELINE loaded");
     }

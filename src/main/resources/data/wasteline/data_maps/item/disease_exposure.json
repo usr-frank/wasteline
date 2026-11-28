@@ -1,0 +1,18 @@
+{
+  "values": {
+    "minecraft:potion": [ { "disease": "wasteline:cholera", "chance": 0.15 } ],
+    "minecraft:chicken": [ { "disease": "wasteline:salmonella", "chance": 0.3 } ],
+    "minecraft:beef": [ { "disease": "wasteline:salmonella", "chance": 0.08 } ],
+    "minecraft:porkchop": [ { "disease": "wasteline:salmonella", "chance": 0.08 } ],
+    "minecraft:mutton": [ { "disease": "wasteline:salmonella", "chance": 0.08 } ],
+    "minecraft:rabbit": [ { "disease": "wasteline:salmonella", "chance": 0.08 } ],
+    "minecraft:cod": [ { "disease": "wasteline:salmonella", "chance": 0.05 } ],
+    "minecraft:salmon": [ { "disease": "wasteline:salmonella", "chance": 0.05 } ],
+    "minecraft:rotten_flesh": [
+      { "disease": "wasteline:food_poisoning", "chance": 0.6 },
+      { "disease": "wasteline:salmonella", "chance": 0.2 }
+    ],
+    "minecraft:spider_eye": [ { "disease": "wasteline:food_poisoning", "chance": 0.5 } ],
+    "minecraft:poisonous_potato": [ { "disease": "wasteline:food_poisoning", "chance": 0.6 } ]
+  }
+}

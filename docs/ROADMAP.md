@@ -227,9 +227,9 @@ Goal: wounds, illness and medicine work as in the DayZ research.
 - Medicines: tetracycline, charcoal, multivitamins.
 - Blood types, blood test kit, blood bags with IV kit, saline.
 
-* [ ] Every disease can be caught and cured as in the research table
-* [ ] Wrong blood type causes a hemolytic reaction
-* [ ] One GameTest per disease and per medicine
+* [x] Every disease can be caught and cured as in the research table
+* [x] Wrong blood type causes a hemolytic reaction
+* [x] One GameTest per disease and per medicine
 
 ### Phase 3 — Climate, clothing and items (L)
 

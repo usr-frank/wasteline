@@ -1,0 +1,11 @@
+{
+  "stages": [
+    { "duration_seconds": 180 },
+    { "duration_seconds": 600, "energy_drain": 1.0, "water_drain": 3.0, "vomit_chance_per_minute": 0.3,
+      "effects": [ { "effect": "minecraft:weakness" } ] },
+    { "duration_seconds": 600, "energy_drain": 1.5, "water_drain": 5.0, "health_drain": 0.03, "vomit_chance_per_minute": 0.5,
+      "effects": [ { "effect": "minecraft:weakness" }, { "effect": "minecraft:nausea" } ] }
+  ],
+  "cured_by": [ "wasteline:antibiotic" ],
+  "recovery_seconds": 180
+}

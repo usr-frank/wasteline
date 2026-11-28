@@ -1,0 +1,10 @@
+{
+  "stages": [
+    { "duration_seconds": 300 },
+    { "duration_seconds": 600, "energy_drain": 0.5, "effects": [ { "effect": "minecraft:weakness" } ] }
+  ],
+  "cured_by": [ "wasteline:antibiotic" ],
+  "recovery_seconds": 120,
+  "progresses_to": "wasteline:flu",
+  "contagion": { "radius": 3.0, "chance_per_minute": 0.05 }
+}
