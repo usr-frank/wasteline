@@ -44,9 +44,9 @@ final class GunfireGameTests {
     private static void gunshotsDrawInfected(GameTestHelper h) {
         FakePlayer shooter = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "test-shooter"));
         shooter.snapTo(h.absolutePos(new BlockPos(1, 1, 1)).getCenter());
-        Infected listener = h.spawn(WastelineEntities.infected(InfectedKind.CIVILIAN), new BlockPos(1, 1, 12));
+        Infected listener = h.spawn(WastelineEntities.infected(InfectedKind.CIVILIAN), new BlockPos(1, 1, 3)); // stays in the loaded test area
         try {
-            h.assertTrue(WastelineConfig.GUNSHOT_NOISE.get() > 11, "gunshots carry further than the test distance");
+            h.assertTrue(WastelineConfig.GUNSHOT_NOISE.get() > 20, "gunshots carry far");
             int heard = Gunfire.onShot(h.getLevel(), shooter, new ItemStack(Items.CROSSBOW), RandomSource.create(1));
             h.assertTrue(heard >= 1 && listener.interest() != null, "a gunshot draws infected to the shooter");
             h.succeed();

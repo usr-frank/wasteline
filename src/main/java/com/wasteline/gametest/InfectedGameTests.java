@@ -92,11 +92,13 @@ final class InfectedGameTests {
         h.assertTrue(InfectedEvents.noiseRadius(GameEvent.STEP, p) > walk, "sprinting is louder than walking");
         p.discard();
 
+        // Check the distance cut-off with a short radius so every infected stays in the loaded test area.
+        double radius = Math.min(breakRadius, 5.0);
         BlockPos noise = h.absolutePos(new BlockPos(1, 1, 1));
-        Infected inRange = spawn(h, InfectedKind.CIVILIAN, new BlockPos(1, 1, 1 + (int) Math.floor(breakRadius) - 2));
-        Infected outOfRange = spawn(h, InfectedKind.CIVILIAN, new BlockPos(1, 1, 1 + (int) Math.ceil(breakRadius) + 3));
+        Infected inRange = spawn(h, InfectedKind.CIVILIAN, new BlockPos(1, 1, 1 + (int) Math.floor(radius) - 2));
+        Infected outOfRange = spawn(h, InfectedKind.CIVILIAN, new BlockPos(1, 1, 1 + (int) Math.ceil(radius) + 3));
         try {
-            Infected.alertNear(h.getLevel(), noise, breakRadius);
+            Infected.alertNear(h.getLevel(), noise, radius);
             h.assertTrue(inRange.interest() != null, "an infected within the configured distance comes to the noise");
             h.assertTrue(outOfRange.interest() == null, "an infected beyond it does not");
             h.succeed();

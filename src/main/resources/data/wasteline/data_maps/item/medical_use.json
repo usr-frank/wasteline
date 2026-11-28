@@ -12,6 +12,7 @@
     "wasteline:blood_test_kit": { "blood_test": true },
     "wasteline:blood_bag_empty": { "draw_blood": true },
     "wasteline:blood_bag": { "transfuse": true, "requires_iv_kit": true },
-    "wasteline:saline_bag": { "blood": 300, "water": 600, "requires_iv_kit": true }
+    "wasteline:saline_bag": { "blood": 300, "water": 600, "requires_iv_kit": true },
+    "wasteline:antidote_autoinjector": { "medication": "wasteline:antidote", "medication_seconds": 120 }
   }
 }

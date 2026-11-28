@@ -66,6 +66,12 @@ public final class ItemTooltips {
             }
         }
 
+        Float filter = stack.get(WastelineItems.FILTER_LIFE.get());
+        if (filter != null) {
+            tip.add(Component.translatable("tooltip.wasteline.filter_life", Math.round(filter))
+                    .withStyle(filter > 0 ? ChatFormatting.GRAY : ChatFormatting.RED));
+        }
+
         FoodState food = stack.get(WastelineItems.FOOD_STATE.get());
         if (food != null && Minecraft.getInstance().level != null) {
             long now = Minecraft.getInstance().level.getGameTime();

@@ -64,6 +64,12 @@ public final class WastelineItems {
                     .persistent(Codec.BOOL)
                     .networkSynchronized(ByteBufCodecs.BOOL));
 
+    /** Gas mask filter life, 0-100 (absent = no filter). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Float>> FILTER_LIFE =
+            COMPONENTS.registerComponentType("filter_life", b -> b
+                    .persistent(Codec.floatRange(0f, 100f))
+                    .networkSynchronized(ByteBufCodecs.FLOAT));
+
     // ----------------------------------------------------------- clothing (vanilla armor slots)
     public static final DeferredItem<Item> WOOL_BEANIE = clothing("wool_beanie", EquipmentSlot.HEAD);
     public static final DeferredItem<Item> FIELD_JACKET = clothing("field_jacket", EquipmentSlot.CHEST);
@@ -101,6 +107,17 @@ public final class WastelineItems {
     // Raid tools: hold use while looking at a base part (sledgehammer) or a locked gate (hacksaw).
     public static final DeferredItem<Item> SLEDGEHAMMER = raidTool("sledgehammer", 20, 6f);
     public static final DeferredItem<Item> HACKSAW = raidTool("hacksaw", 8, 10f);
+
+    // ----------------------------------------------------------- NBC protection (gas)
+    public static final DeferredItem<Item> NBC_HOOD = clothing("nbc_hood", EquipmentSlot.HEAD);
+    public static final DeferredItem<Item> NBC_JACKET = clothing("nbc_jacket", EquipmentSlot.CHEST);
+    public static final DeferredItem<Item> NBC_PANTS = clothing("nbc_pants", EquipmentSlot.LEGS);
+    public static final DeferredItem<Item> NBC_BOOTS = clothing("nbc_boots", EquipmentSlot.FEET);
+    public static final DeferredItem<Item> NBC_GLOVES = ITEMS.registerSimpleItem("nbc_gloves", p -> p.stacksTo(1));
+    public static final DeferredItem<Item> GAS_MASK = ITEMS.registerSimpleItem("gas_mask", p -> p.stacksTo(1));
+    /** Hold use with the gas mask in the other hand to fit a fresh filter. */
+    public static final DeferredItem<Item> GAS_FILTER = medical("gas_filter", 4, 2f, ItemUseAnimation.NONE, SoundEvents.ARMOR_EQUIP_LEATHER);
+    public static final DeferredItem<Item> ANTIDOTE = medical("antidote_autoinjector", 4, 1f, ItemUseAnimation.BOW, SoundEvents.ARMOR_EQUIP_LEATHER);
 
     // ----------------------------------------------------------- water
     public static final DeferredItem<Item> CHLORINE_TABLETS = medical("chlorine_tablets", 8, 1f, ItemUseAnimation.NONE, SoundEvents.GENERIC_DRINK);

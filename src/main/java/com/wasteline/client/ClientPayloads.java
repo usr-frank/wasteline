@@ -19,5 +19,6 @@ public final class ClientPayloads {
     static void register(RegisterClientPayloadHandlersEvent event) {
         event.register(WastelinePayloads.OpenLockScreen.TYPE, (payload, context) ->
                 Minecraft.getInstance().setScreen(new LockScreen(payload.pos(), payload.set(), payload.digits())));
+        event.register(WastelinePayloads.GasZonesSync.TYPE, (payload, context) -> GasClient.setZones(payload.zones()));
     }
 }

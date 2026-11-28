@@ -4,7 +4,7 @@ Read this file, `docs/DECISIONS.md` and the current phase in `docs/ROADMAP.md` b
 
 ## Current phase
 
-**Phase 7 — Holdfast: complete (2026-11-28).** Next: Phase 8 — Fallout (gas zones, dynamic events). Phase 6 (gunfire) is built; one criterion awaits an owner playtest with TaCZ installed.
+**Phase 8 — Fallout: complete (2026-11-28).** Phases 9 (vehicles) and 10 (the coast) are stretch goals. Phase 7 (Holdfast) complete 2026-11-28. Phase 6 (gunfire) is built; one criterion awaits an owner playtest with TaCZ installed.
 
 Phase 0 (setup) and Phase 1 (body stats, HUD) complete 2026-11-27. Phase 2 (medical) complete 2026-11-28. Phase 3 (climate, clothing) complete 2026-11-28. Phase 4 (Scarcity Engine) complete 2026-11-28. Phase 5 (infected) complete 2026-11-28. Phase 6 (gunfire) built 2026-11-28.
 
@@ -75,6 +75,8 @@ src/main/java/com/wasteline/
   compat/tacz/          TaczCompat (runtime event bridge, no compile dependency), Gunfire (noise, wear, jams)
   base/                 BasePartBlock (fence), GateBlock + GateBlockEntity (lock), FlagpoleBlock, BaseLedger
                         (decay SavedData), LockRules (pure: codes, raid windows), BaseEvents
+  hazard/               GasRules (pure), GasZones (SavedData + JSON), HazardEvents (exposure, flares, sync),
+                        DynamicEvents (crash/wreck/convoy), HazardCommands
   network/              WastelinePayloads (client-to-server requests carry no data)
   medical/              MedicalState (attachment), Disease (datapack registry), MedicalRules (pure),
                         MedicalEvents (wiring), BloodType, MedicalParams

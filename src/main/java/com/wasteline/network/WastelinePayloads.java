@@ -54,6 +54,14 @@ public final class WastelinePayloads {
         @Override public Type<LockCode> type() { return TYPE; }
     }
 
+    /** Server to client: the gas zones that are warning or active, for fog, flares and the HUD. */
+    public record GasZonesSync(java.util.List<com.wasteline.hazard.GasRules.Zone> zones) implements CustomPacketPayload {
+        public static final Type<GasZonesSync> TYPE = new Type<>(WastelineMod.id("gas_zones"));
+        public static final StreamCodec<ByteBuf, GasZonesSync> STREAM_CODEC = ByteBufCodecs
+                .fromCodec(com.wasteline.hazard.GasRules.Zone.CODEC.listOf()).map(GasZonesSync::new, GasZonesSync::zones);
+        @Override public Type<GasZonesSync> type() { return TYPE; }
+    }
+
     private WastelinePayloads() {
     }
 
@@ -77,5 +85,6 @@ public final class WastelinePayloads {
         });
         // Handled on the client (see client.ClientPayloads), so the server never loads screen classes.
         registrar.playToClient(OpenLockScreen.TYPE, OpenLockScreen.STREAM_CODEC);
+        registrar.playToClient(GasZonesSync.TYPE, GasZonesSync.STREAM_CODEC);
     }
 }

@@ -34,7 +34,7 @@ final class MedicalGameTests {
     }
 
     static void registerAll() {
-        for (String d : List.of("cholera", "salmonella", "food_poisoning", "cold", "flu", "pneumonia", "wound_infection")) {
+        for (String d : List.of("cholera", "salmonella", "food_poisoning", "cold", "flu", "pneumonia", "wound_infection", "gas_poisoning")) {
             WastelineGameTests.test("disease_" + d + "_is_curable", h -> diseaseIsCurable(h, WastelineMod.id(d)));
         }
         WastelineGameTests.test("disease_triggers_catch", MedicalGameTests::diseaseTriggersCatch);

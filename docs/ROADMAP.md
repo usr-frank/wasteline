@@ -291,8 +291,8 @@ Goal: infected hunt by sight and sound, and can be evaded.
 - Static and dynamic gas zones with a flare warning; 6-piece protective suit and filters that wear out; gas poisoning and antidote.
 - Dynamic events: helicopter crash, police wreck, convoy, each with smoke, loot and guards.
 
-* [ ] An unprotected player loses Blood in gas; the full kit protects until the filter is ruined
-* [ ] Events appear, despawn and never spawn next to players
+* [x] An unprotected player loses Blood in gas; the full kit protects until the filter is ruined
+* [x] Events appear, despawn and never spawn next to players
 
 ### Phase 9 — Road Trip (XL, stretch)
 

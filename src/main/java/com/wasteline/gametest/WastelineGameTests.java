@@ -40,6 +40,7 @@ public final class WastelineGameTests {
         InfectedGameTests.registerAll();
         GunfireGameTests.registerAll();
         BaseGameTests.registerAll();
+        HazardGameTests.registerAll();
     }
 
     private WastelineGameTests() {

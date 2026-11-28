@@ -509,6 +509,53 @@ public final class WastelineConfig {
 
     static { BUILDER.pop(); }
 
+    // ------------------------------------------------------------ hazards and dynamic events
+    static { BUILDER.comment("Gas zones and dynamic events. Static gas zones: data/<ns>/wasteline/hazard/gas_zones/*.json.").push("hazard"); }
+
+    public static final ModConfigSpec.DoubleValue GAS_BLOOD_LOSS = BUILDER
+            .comment("Blood lost per second in gas without full protection.")
+            .defineInRange("gasBloodLoss", 12.0, 0.0, 1000.0);
+    public static final ModConfigSpec.DoubleValue GAS_POISON_CHANCE = BUILDER
+            .comment("Chance per second in gas, unprotected, of gas poisoning.")
+            .defineInRange("gasPoisonChance", 0.15, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue FILTER_WEAR = BUILDER
+            .comment("Gas mask filter life (0-100) used per second in gas.")
+            .defineInRange("filterWear", 0.4, 0.0, 100.0);
+    public static final ModConfigSpec.BooleanValue DYNAMIC_GAS = BUILDER
+            .comment("Contaminated areas appear at random, announced by flares.")
+            .define("dynamicGas", true);
+    public static final ModConfigSpec.IntValue DYNAMIC_GAS_INTERVAL = BUILDER
+            .comment("Average seconds between new dynamic gas zones.")
+            .defineInRange("dynamicGasInterval", 3600, 60, 10000000);
+    public static final ModConfigSpec.IntValue DYNAMIC_GAS_WARNING = BUILDER
+            .comment("Seconds of flares before the gas arrives.")
+            .defineInRange("dynamicGasWarning", 120, 0, 3600);
+    public static final ModConfigSpec.IntValue DYNAMIC_GAS_DURATION = BUILDER
+            .comment("Seconds a dynamic gas zone lasts.")
+            .defineInRange("dynamicGasDuration", 900, 60, 86400);
+    public static final ModConfigSpec.IntValue DYNAMIC_GAS_RADIUS = BUILDER
+            .defineInRange("dynamicGasRadius", 40, 4, 512);
+
+    public static final ModConfigSpec.BooleanValue DYNAMIC_EVENTS = BUILDER
+            .comment("Helicopter crashes, police wrecks and convoys appear with loot and guards.")
+            .define("dynamicEvents", true);
+    public static final ModConfigSpec.IntValue EVENT_INTERVAL = BUILDER
+            .comment("Average seconds between dynamic events.")
+            .defineInRange("eventInterval", 1800, 60, 10000000);
+    public static final ModConfigSpec.IntValue EVENT_LIFETIME = BUILDER
+            .comment("Seconds an event stays before it is cleared away.")
+            .defineInRange("eventLifetime", 2400, 60, 10000000);
+    public static final ModConfigSpec.IntValue EVENT_MIN_PLAYER_DISTANCE = BUILDER
+            .comment("Events never appear (or despawn) within this many blocks of a player.")
+            .defineInRange("eventMinPlayerDistance", 96, 0, 4096);
+    public static final ModConfigSpec.IntValue EVENT_SEARCH_RADIUS = BUILDER
+            .comment("Events appear within this many blocks of world spawn.")
+            .defineInRange("eventSearchRadius", 1500, 64, 30000);
+    public static final ModConfigSpec.IntValue EVENT_MAX_ACTIVE = BUILDER
+            .defineInRange("eventMaxActive", 3, 0, 50);
+
+    static { BUILDER.pop(); }
+
     public static final ModConfigSpec SERVER_SPEC = BUILDER.build();
 
     private WastelineConfig() {

@@ -3,6 +3,22 @@
 Newest first. Each entry: date, decision, reason. Later sessions must not undo these without a new entry.
 
 
+## 2026-11-28 — Phase 8 Fallout (gas zones and dynamic events)
+
+**Gas zones** are circles in the overworld (`hazard.GasRules.Zone`): static ones from `data/<ns>/wasteline/hazard/gas_zones/*.json` (arrays of `{x, z, radius}`, none by default), dynamic ones saved in `wasteline:gas_zones`. A dynamic zone appears every ~hour (random 0.5-1.5× `dynamicGasInterval`) at a random spot within `eventSearchRadius` of world spawn: first 2 minutes of **green flares** (firework rockets fired over the centre every 5 s, visible from afar), then 15 minutes of gas, then it clears. Zones are synced to clients (`GasZonesSync`), which draw green dust fog around the player inside active gas and a HUD line: "CONTAMINATED AREA", "Contaminated area nearby", or "Flares overhead: a contaminated area is forming nearby".
+
+**Exposure**: each second in active gas, a survivor wearing the full **NBC kit** — hood, jacket, pants, boots (armor slots), gloves (Curios `hands`) and a **gas mask** (Curios `face`) with filter life left — is safe while the filter wears (0.4 of 100 per second ≈ 4 minutes per filter). Anyone else loses 12 blood/s and has a 15%/s chance of **gas poisoning** (new disease: nausea and vomiting, then weakness and health loss; cured by the **antidote autoinjector**). Fit a filter by using a gas filter with the mask in the other hand; the mask tooltip shows filter life. Hazmat infected are unaffected (mobs don't take gas damage).
+
+**Dynamic events** (`wasteline:dynamic_events`): every ~30 minutes, if fewer than 3 are active, a **helicopter crash**, **police wreck** or **convoy** is built from blocks at a random spot within 1500 blocks of spawn and at least 96 blocks from every player. Each has a lit **signal campfire** over a hay bale (tall smoke), 4-7 loot items drawn from the Scarcity Engine's loot types of the matching usage (military or police), and 3-5 infected guards (soldiers or police officers). After 40 minutes it is cleared away — its blocks, leftover loot and guards — but only once no player is within 96 blocks. Layouts are simple block shapes for now (art pass later).
+
+**Admin commands**: `/wasteline hazard gas <radius> <seconds>` (gas where you stand, no warning), `/wasteline hazard event <heli_crash|police_wreck|convoy>` (event where you stand), `/wasteline hazard status`.
+
+**Items**: NBC hood/jacket/pants/boots/gloves, gas mask (with a `wasteline:filter_life` component), gas filter, antidote; all in the Scarcity Engine (military/medic/police, tier 2-4).
+
+**Live test**: a gas zone created on the dedicated server showed the fog and the HUD warning, and the player's blood dropped; a helicopter crash with guards and loot was built.
+
+**Test stability**: two earlier GameTests (gunshot noise, loud actions) placed infected 12-19 blocks from the test origin, which can fall in chunks that aren't loaded as the test grid grows; they now stay within a few blocks.
+
 ## 2026-11-28 — Phase 7 Holdfast (base building)
 
 **Staged building from kits.** A fence kit or gate kit places a bare frame (two posts). With a **hammer** in hand and **planks** (any `#minecraft:planks`) plus **nails** in the inventory, each use builds the next stage (4 planks + 6 nails per stage; config); stage 3 is finished. Sneak with the hammer to take one stage down (half the planks back). Finished panels have a 1.5-block collision height, like vanilla fences, so they can't be jumped. The blocks are unbreakable by hand or tools (strength −1, blast resistance 1200): only dismantling, raid tools and decay remove them. **Watchtowers are deferred** (multi-block structures); fences, gates and a flagpole cover the roadmap's criteria.

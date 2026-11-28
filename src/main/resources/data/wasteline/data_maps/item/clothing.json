@@ -22,6 +22,12 @@
     "wasteline:small_backpack": { "insulation": 0.02, "cargo": 18 },
     "wasteline:hunting_backpack": { "insulation": 0.05, "waterproof": 0.3, "cargo": 36 },
     "wasteline:sunglasses": {},
-    "wasteline:bandana": { "insulation": 0.03 }
+    "wasteline:bandana": { "insulation": 0.03 },
+    "wasteline:nbc_hood": { "insulation": 0.03, "waterproof": 1.0 },
+    "wasteline:nbc_jacket": { "insulation": 0.08, "waterproof": 1.0 },
+    "wasteline:nbc_pants": { "insulation": 0.05, "waterproof": 1.0 },
+    "wasteline:nbc_boots": { "insulation": 0.04, "waterproof": 1.0 },
+    "wasteline:nbc_gloves": { "insulation": 0.03 },
+    "wasteline:gas_mask": {}
   }
 }

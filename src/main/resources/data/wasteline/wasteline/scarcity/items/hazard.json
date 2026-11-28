@@ -1,0 +1,10 @@
+[
+  { "item": { "id": "wasteline:nbc_hood" }, "nominal": 4, "min": 1, "lifetime_seconds": 5400, "restock_seconds": 2400, "usage": ["military", "medic"], "tiers": [3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:nbc_jacket" }, "nominal": 4, "min": 1, "lifetime_seconds": 5400, "restock_seconds": 2400, "usage": ["military", "medic"], "tiers": [3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:nbc_pants" }, "nominal": 4, "min": 1, "lifetime_seconds": 5400, "restock_seconds": 2400, "usage": ["military", "medic"], "tiers": [3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:nbc_boots" }, "nominal": 4, "min": 1, "lifetime_seconds": 5400, "restock_seconds": 2400, "usage": ["military", "medic"], "tiers": [3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:nbc_gloves" }, "nominal": 4, "min": 1, "lifetime_seconds": 5400, "restock_seconds": 2400, "usage": ["military", "medic"], "tiers": [3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:gas_mask", "components": { "wasteline:filter_life": 100.0 } }, "nominal": 5, "min": 2, "lifetime_seconds": 5400, "restock_seconds": 2400, "usage": ["military", "police", "medic"], "tiers": [2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:gas_filter" }, "nominal": 8, "min": 3, "lifetime_seconds": 3600, "restock_seconds": 1200, "usage": ["military", "medic"], "tiers": [2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:antidote_autoinjector" }, "nominal": 6, "min": 2, "lifetime_seconds": 3600, "restock_seconds": 1800, "usage": ["medic", "military"], "tiers": [2, 3, 4], "quantity_min": 1, "quantity_max": 1 }
+]
