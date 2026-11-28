@@ -385,6 +385,77 @@ public final class WastelineConfig {
 
     static { BUILDER.pop(); }
 
+    // ------------------------------------------------------------ infected and wildlife
+    static { BUILDER.comment("Infected senses, spawning and wildlife. Per-type stats are in the wasteline:infected_stats data map.").push("infected"); }
+
+    public static final ModConfigSpec.DoubleValue SIGHT_RANGE = BUILDER
+            .comment("How far (blocks) infected see a standing survivor in daylight (times the type's sight multiplier).")
+            .defineInRange("sightRange", 24.0, 1.0, 128.0);
+    public static final ModConfigSpec.DoubleValue FIELD_OF_VIEW = BUILDER
+            .comment("Width of the sight cone in degrees. Outside it, infected only notice what they hear.")
+            .defineInRange("fieldOfView", 120.0, 10.0, 360.0);
+    public static final ModConfigSpec.DoubleValue CROUCH_SIGHT_MULTIPLIER = BUILDER
+            .comment("Sight range is multiplied by this against a crouching survivor.")
+            .defineInRange("crouchSightMultiplier", 0.4, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue NIGHT_SIGHT_MULTIPLIER = BUILDER
+            .comment("Sight range is multiplied by this at night.")
+            .defineInRange("nightSightMultiplier", 0.6, 0.0, 1.0);
+    public static final ModConfigSpec.IntValue LOSE_TARGET_SECONDS = BUILDER
+            .comment("A chasing infected gives up after not seeing its target for this long, then searches where it last saw it.")
+            .defineInRange("loseTargetSeconds", 4, 1, 600);
+    public static final ModConfigSpec.IntValue SEARCH_SECONDS = BUILDER
+            .comment("How long infected search around a last-known position or a noise.")
+            .defineInRange("searchSeconds", 15, 1, 600);
+    public static final ModConfigSpec.DoubleValue SCREAMER_RADIUS = BUILDER
+            .comment("A screamer that spots a survivor pulls every infected within this many blocks.")
+            .defineInRange("screamerRadius", 32.0, 0.0, 256.0);
+    public static final ModConfigSpec.IntValue SCREAMER_COOLDOWN_SECONDS = BUILDER
+            .defineInRange("screamerCooldownSeconds", 15, 0, 3600);
+    public static final ModConfigSpec.DoubleValue NOISE_MULTIPLIER = BUILDER
+            .comment("Multiplies every noise radius from the wasteline:noise data map.")
+            .defineInRange("noiseMultiplier", 1.0, 0.0, 10.0);
+    public static final ModConfigSpec.DoubleValue WALK_NOISE = BUILDER
+            .comment("Footstep noise radius while walking (crouching makes none).")
+            .defineInRange("walkNoise", 5.0, 0.0, 128.0);
+    public static final ModConfigSpec.DoubleValue SPRINT_NOISE = BUILDER
+            .comment("Footstep noise radius while sprinting.")
+            .defineInRange("sprintNoise", 14.0, 0.0, 128.0);
+
+    public static final ModConfigSpec.BooleanValue INFECTED_SPAWNING = BUILDER
+            .comment("Spawn infected around survivors.")
+            .define("infectedSpawning", true);
+    public static final ModConfigSpec.IntValue INFECTED_SPAWN_INTERVAL = BUILDER
+            .comment("Ticks between spawn checks per survivor.")
+            .defineInRange("infectedSpawnInterval", 100, 1, 100000);
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> INFECTED_CAP_BY_TIER = BUILDER
+            .comment("Most infected near one survivor (within 64 blocks), by loot tier: \"tier:cap\".")
+            .defineListAllowEmpty("infectedCapByTier", List.of("1:5", "2:7", "3:9", "4:12"), () -> "1:5",
+                    o -> o instanceof String s && s.contains(":"));
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> INFECTED_WEIGHTS = BUILDER
+            .comment("Spawn weights per type for tiers 1-4, as \"type:w1,w2,w3,w4\".")
+            .defineListAllowEmpty("infectedWeights", List.of("civilian:80,60,40,25", "police:8,18,20,15",
+                    "soldier:0,6,20,30", "armored:0,0,5,15", "screamer:12,12,10,10", "hazmat:0,4,5,5"),
+                    () -> "civilian:1,1,1,1", o -> o instanceof String s && s.contains(":"));
+    public static final ModConfigSpec.IntValue INFECTED_SPAWN_MIN_DISTANCE = BUILDER
+            .defineInRange("infectedSpawnMinDistance", 24, 8, 128);
+    public static final ModConfigSpec.IntValue INFECTED_SPAWN_MAX_DISTANCE = BUILDER
+            .defineInRange("infectedSpawnMaxDistance", 48, 16, 160);
+    public static final ModConfigSpec.BooleanValue DISABLE_VANILLA_HOSTILES = BUILDER
+            .comment("Stop vanilla monsters (zombies, skeletons, creepers...) spawning naturally in the overworld.")
+            .define("disableVanillaHostiles", true);
+
+    public static final ModConfigSpec.BooleanValue HOSTILE_WOLVES = BUILDER
+            .comment("Wild wolves hunt survivors.")
+            .define("hostileWolves", true);
+    public static final ModConfigSpec.DoubleValue WOLF_PACK_CHANCE_PER_MINUTE = BUILDER
+            .comment("Per-minute chance a wolf pack appears near a survivor in a forest or taiga at night.")
+            .defineInRange("wolfPackChancePerMinute", 0.04, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue BEAR_CHANCE_PER_MINUTE = BUILDER
+            .comment("Per-minute chance a bear appears near a survivor in a forest or taiga.")
+            .defineInRange("bearChancePerMinute", 0.03, 0.0, 1.0);
+
+    static { BUILDER.pop(); }
+
     public static final ModConfigSpec SERVER_SPEC = BUILDER.build();
 
     private WastelineConfig() {

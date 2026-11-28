@@ -127,6 +127,33 @@ public final class WastelineDataMaps {
             .builder(WastelineMod.id("loot_point"), Registries.BLOCK, LootPoint.CODEC)
             .build();
 
+    /** Stats for an infected type: health, armor, attack damage, movement speed and sight (range multiplier). */
+    public record InfectedStats(double health, double armor, double damage, double speed, double sight) {
+        public static final InfectedStats DEFAULT = new InfectedStats(20, 2, 3, 0.25, 1.0);
+        public static final Codec<InfectedStats> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.doubleRange(1, 1024).fieldOf("health").forGetter(InfectedStats::health),
+                Codec.doubleRange(0, 30).optionalFieldOf("armor", 0.0).forGetter(InfectedStats::armor),
+                Codec.doubleRange(0, 100).fieldOf("damage").forGetter(InfectedStats::damage),
+                Codec.doubleRange(0, 1).fieldOf("speed").forGetter(InfectedStats::speed),
+                Codec.doubleRange(0, 4).optionalFieldOf("sight", 1.0).forGetter(InfectedStats::sight)
+        ).apply(i, InfectedStats::new));
+    }
+
+    public static final DataMapType<net.minecraft.world.entity.EntityType<?>, InfectedStats> INFECTED_STATS = DataMapType
+            .builder(WastelineMod.id("infected_stats"), Registries.ENTITY_TYPE, InfectedStats.CODEC)
+            .build();
+
+    /** How far (blocks) a game event can be heard by infected, e.g. breaking a block or an explosion. */
+    public record Noise(double radius) {
+        public static final Codec<Noise> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.doubleRange(0, 512).fieldOf("radius").forGetter(Noise::radius)
+        ).apply(i, Noise::new));
+    }
+
+    public static final DataMapType<net.minecraft.world.level.gameevent.GameEvent, Noise> NOISE = DataMapType
+            .builder(WastelineMod.id("noise"), Registries.GAME_EVENT, Noise.CODEC)
+            .build();
+
     public static final DataMapType<Item, Clothing> CLOTHING = DataMapType
             .builder(WastelineMod.id("clothing"), Registries.ITEM, Clothing.CODEC)
             .synced(Clothing.CODEC, false) // tooltips show warmth on the client
@@ -159,5 +186,7 @@ public final class WastelineDataMaps {
         event.register(PERISHABLE);
         event.register(REPAIR_KIT);
         event.register(LOOT_POINT);
+        event.register(INFECTED_STATS);
+        event.register(NOISE);
     }
 }

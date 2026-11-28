@@ -4,9 +4,9 @@ Read this file, `docs/DECISIONS.md` and the current phase in `docs/ROADMAP.md` b
 
 ## Current phase
 
-**Phase 4 — Scarcity Engine: complete (2026-11-28).** Next: Phase 5 — Infected and wildlife.
+**Phase 5 — Infected and wildlife: complete (2026-11-28).** Next: Phase 6 — Gunfire (TaCZ compat). Phase 5 ends the public-alpha milestone in the roadmap.
 
-Phase 0 (setup) and Phase 1 (body stats, HUD) complete 2026-11-27. Phase 2 (medical) complete 2026-11-28. Phase 3 (climate, clothing) complete 2026-11-28.
+Phase 0 (setup) and Phase 1 (body stats, HUD) complete 2026-11-27. Phase 2 (medical) complete 2026-11-28. Phase 3 (climate, clothing) complete 2026-11-28. Phase 4 (Scarcity Engine) complete 2026-11-28.
 
 Note: in 26.1 the server config is written to `<game dir>/config/wasteline-server.toml` (not `world/serverconfig/`).
 
@@ -68,6 +68,8 @@ src/main/java/com/wasteline/
   climate/              ClimateState (attachment), ClimateRules (pure), ClimateEvents
   gear/                 ItemCondition, Wetness, Wardrobe (worn clothing incl. Curios), Backpacks, GearEvents (repair)
   food/                 FoodState (component), FoodDecay (pure), FoodEvents (decay scan, smoker, chlorine, drinking)
+  infected/             Infected (entity + sight/search goals), Senses (pure), InfectedKind, BrownBear,
+                        InfectedEvents (hearing, spawning, vanilla hostiles off, wolves)
   scarcity/             ScarcityData (JSON reload listeners), SpawnPoints + LootLedger (SavedData),
                         ScarcityEngine (pure per-tick work), ScarcityEvents (world adapter, discovery), ScarcityCommands
   network/              WastelinePayloads (client-to-server requests carry no data)
@@ -83,6 +85,7 @@ src/main/resources/data/
   wasteline/curios/          extra slots (eyes, face) and the player slot list; curios/tags/item/ = which items fit
   wasteline/recipe/          boiling water
   wasteline/wasteline/scarcity/ items/ (loot types), zones/, starter_kits/
+  wasteline/data_maps/entity_type/ infected_stats; data_maps/game_event/ noise (how far events are heard)
   wasteline/data_maps/block/ loot_point (marker blocks that become spawn points)
   wasteline/wasteline/disease/ disease definitions (datapack registry wasteline:disease)
   wasteline/damage_type/      blood_loss, killed_while_away, sickness

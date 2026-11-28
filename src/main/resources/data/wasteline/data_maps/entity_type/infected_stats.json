@@ -1,0 +1,10 @@
+{
+  "values": {
+    "wasteline:infected_civilian": { "health": 20, "armor": 0, "damage": 3, "speed": 0.26, "sight": 1.0 },
+    "wasteline:infected_police": { "health": 26, "armor": 4, "damage": 4, "speed": 0.27, "sight": 1.1 },
+    "wasteline:infected_soldier": { "health": 30, "armor": 6, "damage": 5, "speed": 0.29, "sight": 1.2 },
+    "wasteline:infected_armored": { "health": 40, "armor": 12, "damage": 5, "speed": 0.23, "sight": 1.0 },
+    "wasteline:infected_screamer": { "health": 16, "armor": 0, "damage": 2, "speed": 0.30, "sight": 1.3 },
+    "wasteline:infected_hazmat": { "health": 24, "armor": 2, "damage": 3, "speed": 0.25, "sight": 0.9 }
+  }
+}

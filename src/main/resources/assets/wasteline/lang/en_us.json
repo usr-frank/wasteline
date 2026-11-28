@@ -20,6 +20,13 @@
   "hud.wasteline.sick": "Sick",
 
   "itemGroup.wasteline": "WASTELINE",
+  "entity.wasteline.infected_civilian": "Infected",
+  "entity.wasteline.infected_police": "Infected Police Officer",
+  "entity.wasteline.infected_soldier": "Infected Soldier",
+  "entity.wasteline.infected_armored": "Armored Infected",
+  "entity.wasteline.infected_screamer": "Screamer",
+  "entity.wasteline.infected_hazmat": "Infected in Hazmat Suit",
+  "entity.wasteline.brown_bear": "Brown Bear",
   "item.wasteline.wool_beanie": "Wool Beanie",
   "item.wasteline.field_jacket": "Field Jacket",
   "item.wasteline.raincoat": "Raincoat",

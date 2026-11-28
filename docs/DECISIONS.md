@@ -3,6 +3,26 @@
 Newest first. Each entry: date, decision, reason. Later sessions must not undo these without a new entry.
 
 
+## 2026-11-28 — Phase 5 infected and wildlife
+
+**Models: vanilla humanoid (zombie) and polar-bear models with WASTELINE's own textures, not GeckoLib yet.** The roadmap asks for original GeckoLib models. Hand-writing animated GeckoLib geometry now would produce throwaway art ahead of the "more realistic" art pass, so infected render with the vanilla zombie model and generated 64×64 textures (`tools/textures/MakeEntityTextures.java`; no Mojang textures are copied), and the bear with the polar bear model and a brown coat. GeckoLib 5.5.3 stays pinned for when real models exist. **Owner: overrule this if you want GeckoLib now.**
+
+**Six infected types** (`wasteline:infected_civilian|police|soldier|armored|screamer|hazmat`), all built on the vanilla `Zombie` class but with its own AI: no sunburn, no drowning conversion, no babies, no equipment or loot pickup, no reinforcements, can't break or open doors and can't climb ladders (`onClimbable` is false). Stats per type are the `wasteline:infected_stats` entity-type data map (health, armor, damage, speed, sight multiplier). They drop nothing. Their melee hits use `mob_attack`, which already opens bleeding wounds (Phase 2).
+
+**Sight**: a survivor is noticed inside a 120° cone within 24 blocks × the type's sight multiplier, ×0.4 against a crouching survivor (held sneak counts at once, not only after the pose changes), ×0.6 at night, and only with line of sight. Once chasing, the cone no longer matters but line of sight does; after 4 s without seeing the target the infected gives up and searches the last-seen spot for 15 s. So crouching and breaking line of sight loses a chaser.
+
+**Hearing**: NeoForge's `VanillaGameEvent` reports every vanilla game event. Events caused by a survivor (and all explosions) alert every infected within the event's noise radius, which comes from the `wasteline:noise` game-event data map (block break 16, block place 10, doors 8, projectile shot 20, explosion 64, goat horn 48, eating 5...). Footsteps are special: silent when crouching, 5 blocks walking, 14 sprinting (sampled every 10 ticks). Alerted infected walk to the spot and search around it. Phase 6 gunshots will feed the same `Infected.alertNear`.
+
+**Screamer**: when it spots a survivor it screams (ghast scream, low pitch) and sends every infected within 32 blocks toward the survivor; 15 s cooldown.
+
+**Spawning**: every 5 s per survivor in the overworld, if fewer infected than the tier's cap are within 64 blocks (tier 1: 5 … tier 4: 12; tier from the Scarcity Engine), one infected spawns on standable ground 24-48 blocks away. The type is weighted by tier (`infectedWeights`; no soldiers or armored at tier 1). Vanilla monsters' natural, chunk-generation and patrol spawns are cancelled in the overworld (`disableVanillaHostiles`).
+
+**Wildlife**: wild (untamed) wolves get a hunt-players target goal; at night in forests and taigas a pack of 3-5 wolves can appear (4%/min). Brown bears (polar bear body, 40 HP, 7 damage) hunt survivors and can appear in forests and taigas (3%/min, one per 96 blocks).
+
+**HUD fix**: vanilla air bubbles were drawn over the Food badge underwater; they are now lifted above the badges.
+
+**Live test**: on the dedicated server, summoned soldier/police/hazmat infected and a bear rendered with their textures, and the soldier closed in on the player. Minecraft's own F2 screenshot (sent to the window) is the reliable way to capture the client when its window is covered.
+
 ## 2026-11-28 — Phase 4 Scarcity Engine
 
 **Loot economy as datapack JSON, reloadable**: `data/<ns>/wasteline/scarcity/items/*.json` are arrays of loot types in the roadmap's format (`item`, `nominal`, `min`, `lifetime_seconds`, `restock_seconds`, `usage`, `tiers`, `quantity_min/max`). Loaded by reload listeners, so `/reload` or `/wasteline economy reload` applies changes without a restart. Items are read as `ItemStackTemplate`, because in 26.1 a full `ItemStack` cannot be decoded while reload listeners run (item components aren't bound yet). Each type's key is its item id (`_2`, `_3` for repeats). 48 default types cover medical, clothing, tools and food.

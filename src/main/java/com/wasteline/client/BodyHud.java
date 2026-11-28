@@ -44,6 +44,13 @@ public final class BodyHud {
         event.replaceLayer(VanillaGuiLayers.FOOD_LEVEL, (g, d) -> { });
         // Armor would overlap the Blood badge; armor value stays visible in the inventory.
         event.replaceLayer(VanillaGuiLayers.ARMOR_LEVEL, (g, d) -> { });
+        // Vanilla air bubbles sit where the Food/Water badges are: lift them above the badges.
+        event.wrapLayer(VanillaGuiLayers.AIR_LEVEL, air -> (g, d) -> {
+            g.pose().pushMatrix();
+            g.pose().translate(0f, -2f * (BADGE_H + 1) - 6f);
+            air.render(g, d);
+            g.pose().popMatrix();
+        });
         event.registerBelowAll(WastelineMod.id("low_blood"), BodyHud::renderLowBlood);
         event.registerAbove(VanillaGuiLayers.HOTBAR, WastelineMod.id("status"), BodyHud::renderStatus);
         event.registerAboveAll(WastelineMod.id("unconscious"), BodyHud::renderUnconscious);

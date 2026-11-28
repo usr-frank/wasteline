@@ -268,9 +268,9 @@ Goal: infected hunt by sight and sound, and can be evaded.
 - Melee hits can cause bleeding. Spawns near players by zone.
 - Wolf packs and a bear. Original GeckoLib models.
 
-* [ ] Crouching and breaking line of sight loses a chasing infected
-* [ ] A screamer pulls infected within a configured radius
-* [ ] Loud actions draw infected from the configured distance
+* [x] Crouching and breaking line of sight loses a chasing infected
+* [x] A screamer pulls infected within a configured radius
+* [x] Loud actions draw infected from the configured distance
 
 ### Phase 6 — Gunfire (M)
 
