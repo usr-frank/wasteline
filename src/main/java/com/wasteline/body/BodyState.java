@@ -39,6 +39,16 @@ public final class BodyState {
     /** Current carried weight in kilograms, synced for the HUD. Not saved. */
     private float carriedKg;
 
+    // Server-only bookkeeping. Neither saved nor synced.
+    private int ticksSinceSync;
+    private float prevBlood = Float.NaN;
+    private float prevHealth;
+    private float prevEnergy;
+    private float prevWater;
+    private float pendingStarvation;
+    /** True after stamina hits 0, until it recovers to the resume threshold. */
+    private boolean exhausted;
+
     public BodyState() {
     }
 
@@ -82,6 +92,7 @@ public final class BodyState {
                 buf.writeFloat(s.waterRate);
                 buf.writeFloat(s.maxStamina);
                 buf.writeFloat(s.carriedKg);
+                buf.writeBoolean(s.exhausted);
             },
             buf -> {
                 BodyState s = new BodyState(buf.readBoolean(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
@@ -92,6 +103,7 @@ public final class BodyState {
                 s.waterRate = buf.readFloat();
                 s.maxStamina = buf.readFloat();
                 s.carriedKg = buf.readFloat();
+                s.exhausted = buf.readBoolean();
                 return s;
             });
 
@@ -133,4 +145,39 @@ public final class BodyState {
         this.maxStamina = maxStamina;
         this.carriedKg = carriedKg;
     }
+
+    /** Counts a tick; returns true (and resets) when {@code interval} ticks have passed. */
+    boolean syncDue(int interval) {
+        if (++ticksSinceSync >= interval) {
+            ticksSinceSync = 0;
+            return true;
+        }
+        return false;
+    }
+
+    /** Updates the HUD trend rates from the change since the previous call. */
+    void updateRates(float health, float seconds) {
+        if (!Float.isNaN(prevBlood) && seconds > 0) {
+            setRates((blood - prevBlood) / seconds, (health - prevHealth) / seconds,
+                    (energy - prevEnergy) / seconds, (water - prevWater) / seconds);
+        }
+        prevBlood = blood;
+        prevHealth = health;
+        prevEnergy = energy;
+        prevWater = water;
+    }
+
+    /** Adds starvation damage; returns the whole points of damage ready to apply now. */
+    float accumulateStarvation(float amount) {
+        pendingStarvation += amount;
+        if (pendingStarvation >= 1f) {
+            float whole = (float) Math.floor(pendingStarvation);
+            pendingStarvation -= whole;
+            return whole;
+        }
+        return 0f;
+    }
+
+    public boolean isExhausted() { return exhausted; }
+    void setExhausted(boolean exhausted) { this.exhausted = exhausted; }
 }

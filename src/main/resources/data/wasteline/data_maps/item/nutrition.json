@@ -1,0 +1,17 @@
+{
+  "values": {
+    "minecraft:potion": { "water": 330, "volume": 330 },
+    "minecraft:milk_bucket": { "energy": 300, "water": 900, "volume": 1000 },
+    "minecraft:honey_bottle": { "energy": 450, "water": 100, "volume": 250 },
+    "minecraft:melon_slice": { "energy": 60, "water": 150, "volume": 150 },
+    "minecraft:apple": { "energy": 150, "water": 80, "volume": 150 },
+    "minecraft:sweet_berries": { "energy": 40, "water": 25, "volume": 40 },
+    "minecraft:glow_berries": { "energy": 40, "water": 25, "volume": 40 },
+    "minecraft:carrot": { "energy": 100, "water": 40, "volume": 100 },
+    "minecraft:beetroot": { "energy": 60, "water": 40, "volume": 80 },
+    "minecraft:mushroom_stew": { "energy": 600, "water": 350, "volume": 450 },
+    "minecraft:beetroot_soup": { "energy": 500, "water": 400, "volume": 450 },
+    "minecraft:rabbit_stew": { "energy": 1000, "water": 350, "volume": 500 },
+    "minecraft:suspicious_stew": { "energy": 600, "water": 350, "volume": 450 }
+  }
+}
