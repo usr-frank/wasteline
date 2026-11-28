@@ -28,3 +28,4 @@ Thumbs.db
 .claude/settings.local.json
 run-server/
 run-client2/
+playtest-server/
