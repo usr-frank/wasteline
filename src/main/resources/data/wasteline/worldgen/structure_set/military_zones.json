@@ -1,0 +1,11 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 52009417,
+    "separation": 24,
+    "spacing": 56
+  },
+  "structures": [
+    { "structure": "wasteline:military_zone", "weight": 1 }
+  ]
+}

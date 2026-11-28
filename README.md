@@ -4,7 +4,7 @@ A hardcore survival overhaul for Minecraft Java (NeoForge 26.1.2), inspired by D
 
 > Unofficial fan project. Not affiliated with or endorsed by Bohemia Interactive or Mojang.
 
-**Status:** Phases 0-10 are done. Still open: an original world map (coast, towns, military zones). See [docs/ROADMAP.md](docs/ROADMAP.md) for the full plan and [docs/DECISIONS.md](docs/DECISIONS.md) for why things are the way they are.
+**Status:** Phases 0-10 are done, including "The Coast" world type with generated towns and military zones. See [docs/ROADMAP.md](docs/ROADMAP.md) for the full plan and [docs/DECISIONS.md](docs/DECISIONS.md) for why things are the way they are.
 
 ## Features
 
@@ -17,7 +17,7 @@ A hardcore survival overhaul for Minecraft Java (NeoForge 26.1.2), inspired by D
 - **Holdfast:** build fences and gates from kits, lock them with codes, and raise a flag to keep your base from decaying. Raid other bases with sledgehammers and hacksaws.
 - **Fallout:** contaminated areas, announced by flares, demand a full NBC kit. Helicopter crashes, police wrecks and convoys bring guarded loot.
 - **Road Trip:** find a battery, spark plug, radiator, four wheels and fuel to get a car running. Fitted parts need a lug wrench to remove.
-- **The Coast:** no coordinates on screen (F3 position and the locator bar are hidden); find your way with a map, a field compass (heading) or a GPS (heading and position). Handheld radios with channels carry your voice to other radios on the same channel, through Simple Voice Chat. Server owners can send `loginMessages` to configure minimap mods.
+- **The Coast:** a "The Coast" world type (one long coastline, sea to the south, mainland to the north) with generated towns (houses, shops, barns, workshops, a clinic, a police station) and walled military zones, all furnished with loot points. No coordinates on screen (F3 position and the locator bar are hidden); find your way with a map, a field compass (heading) or a GPS (heading and position). Handheld radios with channels carry your voice to other radios on the same channel, through Simple Voice Chat. Server owners can send `loginMessages` to configure minimap mods.
 
 Every gameplay number is in the server config (`config/wasteline-server.toml`) or in datapack JSON under `data/wasteline/`.
 

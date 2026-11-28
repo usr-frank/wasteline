@@ -1,0 +1,9 @@
+{
+  "type": "wasteline:settlement",
+  "layout": "town",
+  "min_buildings": 5,
+  "biomes": "#wasteline:has_structure/town",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}

@@ -17,6 +17,8 @@
     "minecraft:blast_furnace": { "usage": ["industrial"] },
     "minecraft:grindstone": { "usage": ["industrial"] },
     "minecraft:stonecutter": { "usage": ["industrial"] },
-    "minecraft:fletching_table": { "usage": ["hunting"] }
+    "minecraft:fletching_table": { "usage": ["hunting"] },
+    "minecraft:dropper": { "usage": ["police"] },
+    "minecraft:target": { "usage": ["military"] }
   }
 }

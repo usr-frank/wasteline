@@ -9,6 +9,7 @@ import com.wasteline.gametest.WastelineGameTests;
 import com.wasteline.registry.WastelineAttachments;
 import com.wasteline.registry.WastelineBlocks;
 import com.wasteline.registry.WastelineEntities;
+import com.wasteline.registry.WastelineWorldgen;
 import com.wasteline.registry.WastelineItems;
 
 import net.minecraft.resources.Identifier;
@@ -32,6 +33,7 @@ public final class WastelineMod {
         WastelineBlocks.register(modEventBus);
         WastelineItems.register(modEventBus);
         WastelineEntities.register(modEventBus);
+        WastelineWorldgen.register(modEventBus);
         WastelineGameTests.register(modEventBus);
         TaczCompat.init();
         LOGGER.info("WASTELINE loaded");

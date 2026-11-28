@@ -4,7 +4,7 @@ Read this file, `docs/DECISIONS.md` and the current phase in `docs/ROADMAP.md` b
 
 ## Current phase
 
-**Phase 10 — The Coast: built (2026-11-28)** except the original world, which awaits the owner's direction; the radio voice relay awaits a two-player playtest with Simple Voice Chat. Phase 9 (Road Trip) complete 2026-11-28. Phase 8 (Fallout) complete 2026-11-28. Phase 7 (Holdfast) complete 2026-11-28. Phase 6 (gunfire) is built; one criterion awaits an owner playtest with TaCZ installed.
+**Phase 10 — The Coast: complete (2026-11-28)**, including the original world (custom world generation); the radio voice relay awaits a two-player playtest with Simple Voice Chat. Phase 9 (Road Trip) complete 2026-11-28. Phase 8 (Fallout) complete 2026-11-28. Phase 7 (Holdfast) complete 2026-11-28. Phase 6 (gunfire) is built; one criterion awaits an owner playtest with TaCZ installed.
 
 Phase 0 (setup) and Phase 1 (body stats, HUD) complete 2026-11-27. Phase 2 (medical) complete 2026-11-28. Phase 3 (climate, clothing) complete 2026-11-28. Phase 4 (Scarcity Engine) complete 2026-11-28. Phase 5 (infected) complete 2026-11-28. Phase 6 (gunfire) built 2026-11-28.
 
@@ -38,6 +38,7 @@ Set `JAVA_HOME` to a JDK 25 first (locally: `C:\Program Files\Eclipse Adoptium\j
 - `./gradlew runClient` — plain dev client (singleplayer), game dir `run/`
 - `java tools/dev/Rcon.java "<command>" ...` — send console commands to the running dev server (RCON, password in run-server/server.properties)
 - `java tools/textures/MakeItemTextures.java` — regenerate placeholder item textures
+- `bash tools/worldgen/make_coast_world.sh` — rebuild the coast world terrain data from vanilla (after a Minecraft update)
 
 ## Rules
 
@@ -59,7 +60,7 @@ Set `JAVA_HOME` to a JDK 25 first (locally: `C:\Program Files\Eclipse Adoptium\j
 src/main/java/com/wasteline/
   WastelineMod.java     entry point
   config/               server config spec (all gameplay numbers)
-  registry/             blocks (WastelineBlocks), entities (WastelineEntities), attachments (body, medical, logout_body), items + creative tab,
+  registry/             worldgen (WastelineWorldgen), blocks (WastelineBlocks), entities (WastelineEntities), attachments (body, medical, logout_body), items + creative tab,
                         data maps (nutrition, item_weight, medical_use, disease_exposure)
   body/                 BodyState (attachment), BodyParams (config snapshot), BodyRules
                         (metabolism, shock, death), FoodRules, StaminaRules, BodyEvents (wiring)
@@ -75,6 +76,7 @@ src/main/java/com/wasteline/
   compat/tacz/          TaczCompat (runtime event bridge, no compile dependency), Gunfire (noise, wear, jams)
   base/                 BasePartBlock (fence), GateBlock + GateBlockEntity (lock), FlagpoleBlock, BaseLedger
                         (decay SavedData), LockRules (pure: codes, raid windows), BaseEvents
+  world/                Coastline (density function), Settlement (structure: towns, military zones), SettlementLayout (pure planner), SettlementPiece (buildings)
   navigation/           NavRules (pure: bearings, radio dial), RadioItem, NavigationEvents (no coordinates, login messages, radio reach)
   compat/voicechat/     WastelineVoicePlugin (Simple Voice Chat plugin, radios; loaded only by that mod)
   vehicle/              Car (entity: driving, parts compartment, fuel), CarRules (pure), CarItem (admin placer)

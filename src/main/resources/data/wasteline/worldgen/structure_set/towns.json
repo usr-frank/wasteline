@@ -1,0 +1,11 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 71830551,
+    "separation": 12,
+    "spacing": 28
+  },
+  "structures": [
+    { "structure": "wasteline:town", "weight": 1 }
+  ]
+}

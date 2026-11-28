@@ -3,6 +3,23 @@
 Newest first. Each entry: date, decision, reason. Later sessions must not undo these without a new entry.
 
 
+## 2026-11-28 — Phase 10 The Coast: the original world (owner chose custom world generation)
+
+**World type "The Coast"** (`wasteline:the_coast`; in Create World → World Type, or `level-type=wasteline:the_coast` in `server.properties`). One long coastline runs east-west through the world centre with the sea to the south and the mainland to the north, so fresh spawns on the coast walk inland. It is vanilla overworld terrain with one change: continentalness comes from `wasteline:coast/continents`, which mixes vanilla's continentalness noise with a new density function type, **`wasteline:coastline`** (Java: `world.Coastline`). That function is -1 inland, 0 on the coast and +1 at sea, across a 512-block band, and the coast wobbles ±160 blocks with two sine waves. The result is clamped at -1.0, because lower values make mushroom islands instead of deep ocean. The rest of the terrain chain (offset, factor, jaggedness, depth, sloped cheese, noise settings) is vanilla's own data, copied and rewired by `tools/worldgen/make_coast_world.sh`. Rerun it after a Minecraft update. Owners can retune the coast in `data/wasteline/worldgen/density_function/coast/continents.json` (coast_z, width, wobble, wavelength). Checked live with `/locate biome`: the nearest ocean is 0 blocks away everywhere south of the coast and 1-3.5 km away deep inland, with a few inland seas; there are no mushroom islands.
+
+**Towns and military zones** are a new structure type, **`wasteline:settlement`** (`world.Settlement`), with `layout` set to `town` or `military`, so there are no hand-made structure files. `world.SettlementLayout` is a pure planner: it works from a ground-height function, so GameTests can plan on made-up terrain. `world.SettlementPiece` draws each part.
+- **Towns:** a gravel main street running east-west, often a cross street, with houses, shops, barns and workshops along both sides, plus at most one clinic and one police station. Doors face the street, a third of the windows are broken, and there are foundations down to the ground.
+- **Military zones:** a 36×36 compound with a concrete wall topped with bars, a gate and road on the south side, two barracks, three tents and two watchtowers with ladders.
+- **Placement:** heights are worked out while the structure is planned, and `beard_thin` terrain adaptation levels the ground under each part. Sites in water or too steep are skipped: 5 blocks of slope for town buildings, 10 for military ones, and the whole zone must be within 10 blocks.
+- **Loot:** the furniture is the loot. Beds, chests, barrels, hay, anvils, brewing stands and cauldrons were already loot points. New loot points are **droppers** (police) and **targets** (military). Loot tiers still come from distance to spawn and the tier zones.
+- **Frequency and biomes:** towns appear every ~28 chunks (min 12 apart, at least 5 buildings); military zones every ~56 chunks (min 24, at least 6 buildings). Both are limited to biome tags `#wasteline:has_structure/town` and `#wasteline:has_structure/military_zone`. They also appear in normal worlds. Vanilla villages are unchanged.
+- **Infected and trees:** infected are not added to towns via spawn overrides; they would fill every town up to the vanilla monster cap. The existing spawner around players already scales with loot tier. Trees can grow inside towns and compounds because vegetation is placed after structures; that reads as abandoned and stays.
+
+**GameTests (6)**: coastline values, the world data is registered, the town layout on flat ground (20 seeds, no overlaps, at most one clinic and one police station), no building on water or cliffs, the military layout (including bumpy ground and the gate), and a house drawn in the test level has its chest, bed and door.
+
+**Live test**: a new "The Coast" world on the dedicated server had a town 175 blocks from spawn (streets, cross street, levelled ground) and a military zone 650 blocks inland. The first try showed barracks and towers missing on real terrain (slope limit too strict). It was fixed, and a bumpy-ground test was added. The Scarcity Engine registered the new loot points (military 9, town 138) and spawned loot.
+
+
 ## 2026-11-28 — Phase 10 The Coast (navigation and radios)
 
 **No coordinates.** With `hideCoordinates` (default on), the server turns on the vanilla `reduced_debug_info` gamerule (F3 shows no position) and turns off `locator_bar` (no arrows toward other players) every time it starts. Survivors find their way with the vanilla **map** (now in town/police loot), the **field compass** (held: heading in degrees and compass point) and the rarer **GPS receiver** (held: heading plus X/Z). They show as lines above the right-hand badges.
@@ -11,7 +28,7 @@ Newest first. Each entry: date, decision, reason. Later sessions must not undo t
 
 **Radios through Simple Voice Chat** (optional; API 2.6.27 compile-only from maven.maxhenkel.de, declared `optional` in `neoforge.mods.toml`). The **handheld radio** has a dial (`wasteline:radio_channel`; use it to step off → 1 … `radioChannels` (8) → off). Speaking with a radio that is on **in either hand** sends your voice, as a non-directional sound, to every other survivor in the same dimension within `radioRange` (2000 blocks) who **carries** a radio on the same channel anywhere in their inventory. Normal proximity voice still works on top. The plugin class (`compat.voicechat.WastelineVoicePlugin`, annotated `@ForgeVoicechatPlugin`) is only loaded by Simple Voice Chat itself. It runs on the voice chat's network thread and only reads inventories and positions. No batteries yet.
 
-**Not built: the original world** (coast, towns, military zones). A hand-built map or custom world generation is a large art and design project; it needs the owner's direction (map size, style, who builds it), so it stays open. Server owners can use any map today: spawn areas, loot points, gas zones and tiers are already configurable.
+**The original world** was built afterwards as custom world generation (see the next entry up).
 
 **GameTests (4)**: compass bearings, coordinates hidden, the dial, and who hears a radio (same channel, in range, carried; off radios and pocketed radios don't transmit).
 
