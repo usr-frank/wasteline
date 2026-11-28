@@ -4,7 +4,7 @@ Read this file, `docs/DECISIONS.md` and the current phase in `docs/ROADMAP.md` b
 
 ## Current phase
 
-**Phase 9 — Road Trip: complete (2026-11-28).** Phase 10 (the coast) is the last stretch goal. Phase 8 (Fallout) complete 2026-11-28. Phase 7 (Holdfast) complete 2026-11-28. Phase 6 (gunfire) is built; one criterion awaits an owner playtest with TaCZ installed.
+**Phase 10 — The Coast: built (2026-11-28)** except the original world, which awaits the owner's direction; the radio voice relay awaits a two-player playtest with Simple Voice Chat. Phase 9 (Road Trip) complete 2026-11-28. Phase 8 (Fallout) complete 2026-11-28. Phase 7 (Holdfast) complete 2026-11-28. Phase 6 (gunfire) is built; one criterion awaits an owner playtest with TaCZ installed.
 
 Phase 0 (setup) and Phase 1 (body stats, HUD) complete 2026-11-27. Phase 2 (medical) complete 2026-11-28. Phase 3 (climate, clothing) complete 2026-11-28. Phase 4 (Scarcity Engine) complete 2026-11-28. Phase 5 (infected) complete 2026-11-28. Phase 6 (gunfire) built 2026-11-28.
 
@@ -21,7 +21,7 @@ Note: in 26.1 the server config is written to `<game dir>/config/wasteline-serve
 | Gradle (wrapper) | 9.2.1 |
 | GeckoLib (pinned, not used yet: see DECISIONS Phase 5) | 5.5.3 — `com.geckolib:geckolib-neoforge-26.1.2` |
 | Curios (required since Phase 3) | 15.0.0+26.1.2 |
-| Simple Voice Chat API (Phase 10) | 2.6.27 |
+| Simple Voice Chat API (optional, radios) | 2.6.27 (compileOnly, maven.maxhenkel.de) |
 | TaCZ Renovated (optional, runtime bridge only) | 1.1.8 R3-hotfix4, CurseForge only |
 
 Mod ID `wasteline`, base package `com.wasteline`, license MIT (code only).
@@ -75,6 +75,8 @@ src/main/java/com/wasteline/
   compat/tacz/          TaczCompat (runtime event bridge, no compile dependency), Gunfire (noise, wear, jams)
   base/                 BasePartBlock (fence), GateBlock + GateBlockEntity (lock), FlagpoleBlock, BaseLedger
                         (decay SavedData), LockRules (pure: codes, raid windows), BaseEvents
+  navigation/           NavRules (pure: bearings, radio dial), RadioItem, NavigationEvents (no coordinates, login messages, radio reach)
+  compat/voicechat/     WastelineVoicePlugin (Simple Voice Chat plugin, radios; loaded only by that mod)
   vehicle/              Car (entity: driving, parts compartment, fuel), CarRules (pure), CarItem (admin placer)
   hazard/               GasRules (pure), GasZones (SavedData + JSON), HazardEvents (exposure, flares, sync),
                         DynamicEvents (crash/wreck/convoy), HazardCommands

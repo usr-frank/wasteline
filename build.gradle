@@ -24,6 +24,11 @@ repositories {
         url = 'https://maven.theillusivec4.top/'
         content { includeGroup 'top.theillusivec4.curios' }
     }
+    maven {
+        name = 'Simple Voice Chat'
+        url = 'https://maven.maxhenkel.de/repository/public'
+        content { includeGroup 'de.maxhenkel.voicechat' }
+    }
 }
 
 base {
@@ -92,6 +97,8 @@ dependencies {
     // Curios: extra equipment slots for clothing (gloves, vest, belt, backpack, eyes, face). Required at runtime.
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
     runtimeOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"
+    // Simple Voice Chat: radios (Phase 10). Optional: only the API at compile time; the plugin class loads only when the mod is present.
+    compileOnly "de.maxhenkel.voicechat:voicechat-api:${voicechat_api_version}"
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {

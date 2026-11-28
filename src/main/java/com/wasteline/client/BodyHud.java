@@ -54,6 +54,7 @@ public final class BodyHud {
         event.registerBelowAll(WastelineMod.id("low_blood"), BodyHud::renderLowBlood);
         event.registerAbove(VanillaGuiLayers.HOTBAR, WastelineMod.id("status"), BodyHud::renderStatus);
         event.registerAbove(VanillaGuiLayers.HOTBAR, WastelineMod.id("car"), BodyHud::renderCar);
+        event.registerAbove(VanillaGuiLayers.HOTBAR, WastelineMod.id("navigation"), BodyHud::renderNavigation);
         event.registerAboveAll(WastelineMod.id("unconscious"), BodyHud::renderUnconscious);
     }
 
@@ -175,6 +176,41 @@ public final class BodyHud {
         return (rate >= 0 ? "↑" : "↓").repeat(n);
     }
 
+    /** Compass heading, GPS position and radio channel for whatever is in the hands. */
+    private static void renderNavigation(GuiGraphicsExtractor g, DeltaTracker delta) {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer p = mc.player;
+        if (p == null || mc.options.hideGui) {
+            return;
+        }
+        java.util.List<Component> lines = new java.util.ArrayList<>();
+        boolean gps = holding(p, com.wasteline.registry.WastelineItems.GPS.get());
+        if (gps || holding(p, com.wasteline.registry.WastelineItems.FIELD_COMPASS.get())) {
+            int bearing = com.wasteline.navigation.NavRules.bearing(p.getYRot());
+            lines.add(Component.translatable("hud.wasteline.heading", bearing, com.wasteline.navigation.NavRules.cardinal(bearing)));
+        }
+        if (gps) {
+            lines.add(Component.translatable("hud.wasteline.gps", p.getBlockX(), p.getBlockZ()));
+        }
+        int channel = com.wasteline.navigation.NavigationEvents.transmitChannel(p);
+        if (channel > 0) {
+            lines.add(Component.translatable("hud.wasteline.radio", channel));
+        }
+        Font font = mc.font;
+        int x = g.guiWidth() / 2 + 91;
+        int y = g.guiHeight() - 82; // above the condition and heat row (guiHeight - 69)
+        for (Component line : lines) {
+            int w = font.width(line) + 6;
+            g.fill(x - w, y, x, y + BADGE_H, BADGE_BG);
+            g.text(font, line, x - w + 3, y + 2, 0xFFE8E8E8, false);
+            y -= BADGE_H + 1;
+        }
+    }
+
+    private static boolean holding(LocalPlayer p, net.minecraft.world.item.Item item) {
+        return p.getMainHandItem().is(item) || p.getOffhandItem().is(item);
+    }
+
     /** Speed and fuel while driving, above the left badges. */
     private static void renderCar(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
@@ -188,7 +224,7 @@ public final class BodyHud {
                 ? Component.translatable("hud.wasteline.car", kmh, Math.round(car.fuel()))
                 : Component.translatable("hud.wasteline.car_dead", Math.round(car.fuel()));
         int x = g.guiWidth() / 2 - 91;
-        int y = g.guiHeight() - 22 - 3 * (BADGE_H + 1) - 4;
+        int y = g.guiHeight() - 82; // above the condition and heat row (guiHeight - 69)
         g.fill(x, y, x + font.width(text) + 6, y + BADGE_H, BADGE_BG);
         g.text(font, text, x + 3, y + 2, car.ready() ? 0xFFE8E8E8 : 0xFFE0402C, false);
     }

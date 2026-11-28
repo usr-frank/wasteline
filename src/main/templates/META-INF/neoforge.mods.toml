@@ -41,3 +41,11 @@ ${mod_description}
     versionRange="[15.0.0,)"
     ordering="NONE"
     side="BOTH"
+
+# Simple Voice Chat: optional, for radios (Phase 10).
+[[dependencies.${mod_id}]]
+    modId="voicechat"
+    type="optional"
+    versionRange="[2.6.27,)"
+    ordering="NONE"
+    side="BOTH"

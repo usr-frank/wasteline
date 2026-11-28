@@ -304,6 +304,9 @@ Goal: infected hunt by sight and sound, and can be evaded.
 
 - Server rules against minimaps; map, compass and GPS items; an original world with coast, towns and military zones; radios through Simple Voice Chat.
 
+* [x] No coordinates; map, compass and GPS; radios through Simple Voice Chat (built 2026-11-28; voice relay needs a two-player playtest)
+* [ ] An original world with coast, towns and military zones (needs the owner's direction)
+
 ## Agent prompt templates and guardrails
 
 The biggest risk in AI-built mods is invented or outdated API names. Most training data predates 26.1, so the agent must check the real classes before writing code.

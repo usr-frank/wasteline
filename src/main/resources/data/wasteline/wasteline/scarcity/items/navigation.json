@@ -1,0 +1,6 @@
+[
+  { "item": { "id": "wasteline:field_compass" }, "nominal": 6, "min": 2, "lifetime_seconds": 7200, "restock_seconds": 1800, "usage": ["military", "hunting", "town"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:gps" }, "nominal": 2, "min": 1, "lifetime_seconds": 7200, "restock_seconds": 3600, "usage": ["military"], "tiers": [3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:radio" }, "nominal": 6, "min": 2, "lifetime_seconds": 7200, "restock_seconds": 1800, "usage": ["police", "military", "town"], "tiers": [1, 2, 3, 4], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "minecraft:map" }, "nominal": 8, "min": 3, "lifetime_seconds": 7200, "restock_seconds": 1200, "usage": ["town", "police"], "tiers": [1, 2, 3], "quantity_min": 1, "quantity_max": 1 }
+]

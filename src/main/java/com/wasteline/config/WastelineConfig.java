@@ -585,6 +585,26 @@ public final class WastelineConfig {
 
     static { BUILDER.pop(); }
 
+    // ------------------------------------------------------------ navigation and radios
+    static { BUILDER.comment("Maps, compass, GPS and radios.").push("navigation"); }
+
+    public static final ModConfigSpec.BooleanValue HIDE_COORDINATES = BUILDER
+            .comment("At server start, turn on the reduced_debug_info gamerule (no coordinates on F3) and turn off",
+                    "the locator_bar gamerule (no arrows toward other players). Survivors navigate by map, compass and GPS.")
+            .define("hideCoordinates", true);
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> LOGIN_MESSAGES = BUILDER
+            .comment("Raw JSON text components sent to every player on login, for minimap mods that read",
+                    "server instructions from chat (see your minimap mod's documentation for its codes). Empty by default.")
+            .defineListAllowEmpty("loginMessages", List.of(), () -> "{\"text\":\"\"}", o -> o instanceof String);
+    public static final ModConfigSpec.IntValue RADIO_CHANNELS = BUILDER
+            .comment("Number of radio channels.")
+            .defineInRange("radioChannels", 8, 1, 99);
+    public static final ModConfigSpec.IntValue RADIO_RANGE = BUILDER
+            .comment("How far (blocks) a radio transmission reaches, in the same dimension.")
+            .defineInRange("radioRange", 2000, 16, 100000);
+
+    static { BUILDER.pop(); }
+
     public static final ModConfigSpec SERVER_SPEC = BUILDER.build();
 
     private WastelineConfig() {

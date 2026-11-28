@@ -66,6 +66,11 @@ public final class ItemTooltips {
             }
         }
 
+        Integer channel = stack.get(WastelineItems.RADIO_CHANNEL.get());
+        if (stack.is(WastelineItems.RADIO.get())) {
+            tip.add((channel == null || channel == 0 ? Component.translatable("tooltip.wasteline.radio_off")
+                    : Component.translatable("tooltip.wasteline.radio_channel", channel)).withStyle(ChatFormatting.GRAY));
+        }
         Float fuel = stack.get(WastelineItems.FUEL.get());
         if (fuel != null) {
             tip.add(Component.translatable("tooltip.wasteline.fuel", Math.round(fuel)).withStyle(ChatFormatting.GOLD));

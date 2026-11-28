@@ -70,6 +70,12 @@ public final class WastelineItems {
                     .persistent(Codec.floatRange(0f, 100f))
                     .networkSynchronized(ByteBufCodecs.FLOAT));
 
+    /** Radio dial: 0 = off, otherwise the channel. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> RADIO_CHANNEL =
+            COMPONENTS.registerComponentType("radio_channel", b -> b
+                    .persistent(Codec.intRange(0, 99))
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
+
     /** Litres of fuel in a jerrycan. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Float>> FUEL =
             COMPONENTS.registerComponentType("fuel", b -> b
@@ -133,6 +139,12 @@ public final class WastelineItems {
     public static final DeferredItem<Item> LUG_WRENCH = ITEMS.registerSimpleItem("lug_wrench", p -> p.stacksTo(1));
     public static final DeferredItem<Item> JERRYCAN = ITEMS.registerSimpleItem("jerrycan", p -> p.stacksTo(1));
     public static final DeferredItem<com.wasteline.vehicle.CarItem> CAR = ITEMS.registerItem("car", com.wasteline.vehicle.CarItem::new, p -> p.stacksTo(1));
+
+    // ----------------------------------------------------------- navigation
+    public static final DeferredItem<Item> FIELD_COMPASS = ITEMS.registerSimpleItem("field_compass", p -> p.stacksTo(1));
+    public static final DeferredItem<Item> GPS = ITEMS.registerSimpleItem("gps", p -> p.stacksTo(1));
+    public static final DeferredItem<com.wasteline.navigation.RadioItem> RADIO = ITEMS.registerItem("radio",
+            com.wasteline.navigation.RadioItem::new, p -> p.stacksTo(1));
 
     // ----------------------------------------------------------- water
     public static final DeferredItem<Item> CHLORINE_TABLETS = medical("chlorine_tablets", 8, 1f, ItemUseAnimation.NONE, SoundEvents.GENERIC_DRINK);
