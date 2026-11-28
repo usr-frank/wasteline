@@ -4,7 +4,9 @@ Read this file, `docs/DECISIONS.md` and the current phase in `docs/ROADMAP.md` b
 
 ## Current phase
 
-**Phase 0 — Setup.** Next: Phase 1 — Body stats and HUD.
+**Phase 0 — Setup: complete (2026-11-27).** Next: Phase 1 — Body stats and HUD.
+
+Note: in 26.1 the server config is written to `run/config/wasteline-server.toml` (not `world/serverconfig/`).
 
 ## Stack (pinned in `gradle.properties`; never change versions inside a feature task)
 

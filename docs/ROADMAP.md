@@ -199,9 +199,9 @@ Goal: an empty mod that builds, starts on a server and passes one test.
 - Create the project from the NeoForge mod template with ModDevGradle and Java 25. Mod ID `wasteline`.
 - Add `LICENSE`, `AGENTS.md`, `docs/DECISIONS.md`, and a GitHub repo with an automated build and test run.
 
-* [ ] `./gradlew build` passes in CI
-* [ ] `runClient` and `runServer` start with the mod loaded
-* [ ] One empty GameTest passes
+* [x] `./gradlew build` passes in CI
+* [x] `runClient` and `runServer` start with the mod loaded
+* [x] One empty GameTest passes
 
 ### Phase 1 — Body stats and HUD (M)
 
