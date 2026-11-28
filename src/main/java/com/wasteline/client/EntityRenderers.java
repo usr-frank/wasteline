@@ -31,6 +31,12 @@ public final class EntityRenderers {
             event.registerEntityRenderer(WastelineEntities.infected(kind), ctx -> new InfectedRenderer(ctx, tex));
         }
         event.registerEntityRenderer(WastelineEntities.BROWN_BEAR.get(), BrownBearRenderer::new);
+        event.registerEntityRenderer(WastelineEntities.CAR.get(), CarRenderer::new);
+    }
+
+    @SubscribeEvent
+    static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(CarRenderer.LAYER, CarRenderer::createLayer);
     }
 
     static final class InfectedRenderer extends ZombieRenderer {

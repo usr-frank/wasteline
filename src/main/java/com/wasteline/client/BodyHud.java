@@ -53,6 +53,7 @@ public final class BodyHud {
         });
         event.registerBelowAll(WastelineMod.id("low_blood"), BodyHud::renderLowBlood);
         event.registerAbove(VanillaGuiLayers.HOTBAR, WastelineMod.id("status"), BodyHud::renderStatus);
+        event.registerAbove(VanillaGuiLayers.HOTBAR, WastelineMod.id("car"), BodyHud::renderCar);
         event.registerAboveAll(WastelineMod.id("unconscious"), BodyHud::renderUnconscious);
     }
 
@@ -172,6 +173,24 @@ public final class BodyHud {
         float r = Math.abs(rate);
         int n = r >= three ? 3 : r >= two ? 2 : r >= one ? 1 : 0;
         return (rate >= 0 ? "↑" : "↓").repeat(n);
+    }
+
+    /** Speed and fuel while driving, above the left badges. */
+    private static void renderCar(GuiGraphicsExtractor g, DeltaTracker delta) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.options.hideGui
+                || !(mc.player.getVehicle() instanceof com.wasteline.vehicle.Car car)) {
+            return;
+        }
+        Font font = mc.font;
+        int kmh = Math.round(Math.abs(car.speed()) * 20f * 3.6f);
+        Component text = car.ready()
+                ? Component.translatable("hud.wasteline.car", kmh, Math.round(car.fuel()))
+                : Component.translatable("hud.wasteline.car_dead", Math.round(car.fuel()));
+        int x = g.guiWidth() / 2 - 91;
+        int y = g.guiHeight() - 22 - 3 * (BADGE_H + 1) - 4;
+        g.fill(x, y, x + font.width(text) + 6, y + BADGE_H, BADGE_BG);
+        g.text(font, text, x + 3, y + 2, car.ready() ? 0xFFE8E8E8 : 0xFFE0402C, false);
     }
 
     private static void renderLowBlood(GuiGraphicsExtractor g, DeltaTracker delta) {

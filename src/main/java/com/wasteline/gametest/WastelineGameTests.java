@@ -41,6 +41,7 @@ public final class WastelineGameTests {
         GunfireGameTests.registerAll();
         BaseGameTests.registerAll();
         HazardGameTests.registerAll();
+        VehicleGameTests.registerAll();
     }
 
     private WastelineGameTests() {

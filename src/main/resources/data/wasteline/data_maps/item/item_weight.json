@@ -1,5 +1,11 @@
 {
   "values": {
+    "wasteline:car_battery": { "grams": 12000 },
+    "wasteline:spark_plug": { "grams": 100 },
+    "wasteline:radiator": { "grams": 7000 },
+    "wasteline:car_wheel": { "grams": 15000 },
+    "wasteline:jerrycan": { "grams": 4000 },
+    "wasteline:lug_wrench": { "grams": 900 },
     "#minecraft:head_armor": { "grams": 1200 },
     "#minecraft:chest_armor": { "grams": 3500 },
     "#minecraft:leg_armor": { "grams": 2500 },

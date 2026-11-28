@@ -32,6 +32,8 @@ public class MakeEntityTextures {
         }
         ImageIO.write(bear(), "png", new File(OUT + "brown_bear.png"));
         System.out.println("wrote brown_bear");
+        ImageIO.write(car(), "png", new File(OUT + "car.png"));
+        System.out.println("wrote car");
     }
 
     static BufferedImage humanoid(Look l) {
@@ -84,6 +86,34 @@ public class MakeEntityTextures {
         fill(img, r, 0, 0, 128, 64, 0x5A3E28);
         fill(img, r, 0, 0, 28, 14, 0x4A3220); // head area darker
         fill(img, r, 2, 8, 6, 4, 0x2A1C12);   // snout tip
+        return img;
+    }
+
+    /** 256x128 for the car model: chassis (28x6x48) at 0,0, cabin (24x14x22) at 0,64, wheel (4x8x8) at 160,0. */
+    static BufferedImage car() {
+        BufferedImage img = new BufferedImage(256, 128, BufferedImage.TYPE_INT_ARGB);
+        Random r = new Random(77);
+        int paint = 0x5E6B4A, rust = 0x7A4A2A, glass = 0x26323A, tyre = 0x1C1C1C;
+        fill(img, r, 0, 0, 152, 54, paint);                   // chassis
+        for (int i = 0; i < 70; i++) {                          // rust patches
+            fill(img, r, r.nextInt(150), r.nextInt(52), 1 + r.nextInt(3), 1 + r.nextInt(2), rust);
+        }
+        fill(img, r, 0, 52, 152, 2, 0x2A2A26);                // dark sills along the bottom edge
+        fill(img, r, 50, 49, 4, 3, 0xE8E2B0);                 // headlights (front face)
+        fill(img, r, 70, 49, 4, 3, 0xE8E2B0);
+        fill(img, r, 57, 50, 10, 4, 0x2E2E2E);                // grille
+        fill(img, r, 125, 49, 4, 2, 0x8A1E1E);                // tail lights (back face)
+        fill(img, r, 145, 49, 4, 2, 0x8A1E1E);
+        fill(img, r, 0, 64, 92, 36, paint);                   // cabin
+        fill(img, r, 0, 88, 92, 7, glass);                    // windows all round
+        fill(img, r, 0, 88, 2, 7, paint);                     // pillars
+        fill(img, r, 20, 88, 4, 7, paint);
+        fill(img, r, 44, 88, 4, 7, paint);
+        fill(img, r, 66, 88, 4, 7, paint);
+        fill(img, r, 90, 88, 2, 7, paint);
+        fill(img, r, 160, 0, 24, 16, tyre);                   // wheel
+        fill(img, r, 161, 10, 6, 4, 0x6A6A66);                // hubs on both sides
+        fill(img, r, 173, 10, 6, 4, 0x6A6A66);
         return img;
     }
 

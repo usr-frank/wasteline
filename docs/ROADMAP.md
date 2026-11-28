@@ -298,6 +298,8 @@ Goal: infected hunt by sight and sound, and can be evaded.
 
 - Car entity with battery, spark plug, radiator, wheels and fuel; parts can be locked with tools; a small boat.
 
+* [x] Cars drive, need parts and fuel, and save (done 2026-11-28; the small boat is the vanilla boat for now)
+
 ### Phase 10 — The Coast (XL, stretch)
 
 - Server rules against minimaps; map, compass and GPS items; an original world with coast, towns and military zones; radios through Simple Voice Chat.

@@ -1,0 +1,8 @@
+[
+  { "item": { "id": "wasteline:car_battery" }, "nominal": 4, "min": 1, "lifetime_seconds": 7200, "restock_seconds": 2400, "usage": ["industrial", "town"], "tiers": [1, 2, 3], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:spark_plug" }, "nominal": 6, "min": 2, "lifetime_seconds": 7200, "restock_seconds": 1800, "usage": ["industrial", "farm"], "tiers": [1, 2, 3], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:radiator" }, "nominal": 3, "min": 1, "lifetime_seconds": 7200, "restock_seconds": 2400, "usage": ["industrial"], "tiers": [1, 2, 3], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:car_wheel" }, "nominal": 10, "min": 4, "lifetime_seconds": 7200, "restock_seconds": 1800, "usage": ["industrial", "farm", "town"], "tiers": [1, 2, 3], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:lug_wrench" }, "nominal": 4, "min": 1, "lifetime_seconds": 7200, "restock_seconds": 2400, "usage": ["industrial", "farm"], "tiers": [1, 2, 3], "quantity_min": 1, "quantity_max": 1 },
+  { "item": { "id": "wasteline:jerrycan", "components": { "wasteline:fuel": 10.0 } }, "nominal": 5, "min": 2, "lifetime_seconds": 5400, "restock_seconds": 1800, "usage": ["industrial", "farm"], "tiers": [1, 2, 3], "quantity_min": 1, "quantity_max": 1 }
+]

@@ -66,6 +66,10 @@ public final class ItemTooltips {
             }
         }
 
+        Float fuel = stack.get(WastelineItems.FUEL.get());
+        if (fuel != null) {
+            tip.add(Component.translatable("tooltip.wasteline.fuel", Math.round(fuel)).withStyle(ChatFormatting.GOLD));
+        }
         Float filter = stack.get(WastelineItems.FILTER_LIFE.get());
         if (filter != null) {
             tip.add(Component.translatable("tooltip.wasteline.filter_life", Math.round(filter))

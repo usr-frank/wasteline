@@ -43,6 +43,12 @@ public final class WastelineEntities {
             .clientTrackingRange(10)
             .build(ResourceKey.create(Registries.ENTITY_TYPE, WastelineMod.id("brown_bear"))));
 
+    public static final Supplier<EntityType<com.wasteline.vehicle.Car>> CAR = TYPES.register("car", () -> EntityType.Builder
+            .<com.wasteline.vehicle.Car>of(com.wasteline.vehicle.Car::new, MobCategory.MISC)
+            .sized(2.0f, 1.5f)
+            .clientTrackingRange(10)
+            .build(ResourceKey.create(Registries.ENTITY_TYPE, WastelineMod.id("car"))));
+
     private WastelineEntities() {
     }
 

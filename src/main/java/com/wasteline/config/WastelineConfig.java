@@ -556,6 +556,35 @@ public final class WastelineConfig {
 
     static { BUILDER.pop(); }
 
+    // ------------------------------------------------------------ vehicles
+    static { BUILDER.comment("Cars. Speeds are in blocks per tick (0.5 = 10 blocks/s).").push("vehicles"); }
+
+    public static final ModConfigSpec.DoubleValue CAR_MAX_SPEED = BUILDER
+            .defineInRange("carMaxSpeed", 0.55, 0.05, 3.0);
+    public static final ModConfigSpec.DoubleValue CAR_ACCELERATION = BUILDER
+            .defineInRange("carAcceleration", 0.012, 0.001, 1.0);
+    public static final ModConfigSpec.DoubleValue CAR_BRAKING = BUILDER
+            .defineInRange("carBraking", 0.03, 0.001, 1.0);
+    public static final ModConfigSpec.DoubleValue CAR_REVERSE_SPEED = BUILDER
+            .defineInRange("carReverseSpeed", 0.15, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue CAR_TURN_RATE = BUILDER
+            .comment("Degrees turned per tick at full steering.")
+            .defineInRange("carTurnRate", 3.5, 0.1, 45.0);
+    public static final ModConfigSpec.DoubleValue CAR_TANK = BUILDER
+            .comment("Fuel tank size in litres.")
+            .defineInRange("carTank", 40.0, 1.0, 1000.0);
+    public static final ModConfigSpec.DoubleValue CAR_FUEL_PER_BLOCK = BUILDER
+            .comment("Litres of fuel burned per block driven.")
+            .defineInRange("carFuelPerBlock", 0.004, 0.0, 10.0);
+    public static final ModConfigSpec.DoubleValue NO_RADIATOR_SPEED = BUILDER
+            .comment("Without a radiator the engine overheats: top speed is multiplied by this.")
+            .defineInRange("noRadiatorSpeed", 0.5, 0.0, 1.0);
+    public static final ModConfigSpec.DoubleValue CAR_FLOOD_DEPTH = BUILDER
+            .comment("Water deeper than this (blocks) stalls the engine.")
+            .defineInRange("carFloodDepth", 0.6, 0.0, 5.0);
+
+    static { BUILDER.pop(); }
+
     public static final ModConfigSpec SERVER_SPEC = BUILDER.build();
 
     private WastelineConfig() {

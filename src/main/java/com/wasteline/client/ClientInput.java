@@ -43,6 +43,12 @@ public final class ClientInput {
                 ClientPacketDistributor.sendToServer(new WastelinePayloads.OpenBackpack());
             }
         }
+        // Steering: like a boat, the driver's client moves the car.
+        if (mc.player != null && mc.player.getVehicle() instanceof com.wasteline.vehicle.Car car
+                && car.getControllingPassenger() == mc.player) {
+            var keys = mc.player.input.keyPresses;
+            car.setInput(keys.left(), keys.right(), keys.forward(), keys.backward());
+        }
     }
 
     @SubscribeEvent

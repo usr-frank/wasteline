@@ -70,6 +70,12 @@ public final class WastelineItems {
                     .persistent(Codec.floatRange(0f, 100f))
                     .networkSynchronized(ByteBufCodecs.FLOAT));
 
+    /** Litres of fuel in a jerrycan. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Float>> FUEL =
+            COMPONENTS.registerComponentType("fuel", b -> b
+                    .persistent(Codec.floatRange(0f, 1000f))
+                    .networkSynchronized(ByteBufCodecs.FLOAT));
+
     // ----------------------------------------------------------- clothing (vanilla armor slots)
     public static final DeferredItem<Item> WOOL_BEANIE = clothing("wool_beanie", EquipmentSlot.HEAD);
     public static final DeferredItem<Item> FIELD_JACKET = clothing("field_jacket", EquipmentSlot.CHEST);
@@ -118,6 +124,15 @@ public final class WastelineItems {
     /** Hold use with the gas mask in the other hand to fit a fresh filter. */
     public static final DeferredItem<Item> GAS_FILTER = medical("gas_filter", 4, 2f, ItemUseAnimation.NONE, SoundEvents.ARMOR_EQUIP_LEATHER);
     public static final DeferredItem<Item> ANTIDOTE = medical("antidote_autoinjector", 4, 1f, ItemUseAnimation.BOW, SoundEvents.ARMOR_EQUIP_LEATHER);
+
+    // ----------------------------------------------------------- vehicles
+    public static final DeferredItem<Item> CAR_BATTERY = ITEMS.registerSimpleItem("car_battery", p -> p.stacksTo(1));
+    public static final DeferredItem<Item> SPARK_PLUG = ITEMS.registerSimpleItem("spark_plug", p -> p.stacksTo(4));
+    public static final DeferredItem<Item> RADIATOR = ITEMS.registerSimpleItem("radiator", p -> p.stacksTo(1));
+    public static final DeferredItem<Item> CAR_WHEEL = ITEMS.registerSimpleItem("car_wheel", p -> p.stacksTo(4));
+    public static final DeferredItem<Item> LUG_WRENCH = ITEMS.registerSimpleItem("lug_wrench", p -> p.stacksTo(1));
+    public static final DeferredItem<Item> JERRYCAN = ITEMS.registerSimpleItem("jerrycan", p -> p.stacksTo(1));
+    public static final DeferredItem<com.wasteline.vehicle.CarItem> CAR = ITEMS.registerItem("car", com.wasteline.vehicle.CarItem::new, p -> p.stacksTo(1));
 
     // ----------------------------------------------------------- water
     public static final DeferredItem<Item> CHLORINE_TABLETS = medical("chlorine_tablets", 8, 1f, ItemUseAnimation.NONE, SoundEvents.GENERIC_DRINK);
