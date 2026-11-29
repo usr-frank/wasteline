@@ -4,7 +4,7 @@ Read this file, `docs/DECISIONS.md` and the current phase in `docs/ROADMAP.md` b
 
 ## Current phase
 
-**Phase 10 — The Coast: complete (2026-11-28)**, including the original world (custom world generation); the radio voice relay awaits a two-player playtest with Simple Voice Chat. Phase 9 (Road Trip) complete 2026-11-28. Phase 8 (Fallout) complete 2026-11-28. Phase 7 (Holdfast) complete 2026-11-28. Phase 6 (gunfire) is built; one criterion awaits an owner playtest with TaCZ installed.
+**All phases 0-10 complete (2026-11-28) and playtested twice.** Next work is proposed in `docs/COMMUNITY_ROADMAP.md`; still unchecked in game: TaCZ firing/reloading with a real keyboard, the radio voice relay with two players, bucket drinking and the sneak-to-eat check. Phase 9 (Road Trip) complete 2026-11-28. Phase 8 (Fallout) complete 2026-11-28. Phase 7 (Holdfast) complete 2026-11-28. Phase 6 (gunfire) is built; one criterion awaits an owner playtest with TaCZ installed.
 
 Phase 0 (setup) and Phase 1 (body stats, HUD) complete 2026-11-27. Phase 2 (medical) complete 2026-11-28. Phase 3 (climate, clothing) complete 2026-11-28. Phase 4 (Scarcity Engine) complete 2026-11-28. Phase 5 (infected) complete 2026-11-28. Phase 6 (gunfire) built 2026-11-28.
 

@@ -185,6 +185,8 @@ Integrate only where another mod is mature and separate from WASTELINE's core lo
 
 ## Phased roadmap
 
+The phases below are complete. What comes next is proposed in [COMMUNITY_ROADMAP.md](COMMUNITY_ROADMAP.md).
+
 Phases 0–5 build the core loop and end with a public alpha. Phases 6–8 are named updates toward 1.0; phases 9–10 are stretch goals.
 
 &#91;embedded content: WASTELINE roadmap · 11 phases in 4 stages, 3 gates\]
